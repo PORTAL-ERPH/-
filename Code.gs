@@ -1365,7 +1365,7 @@ const SHEET_NAME_GROUPS = "groups";
 const SHEET_NAME_FOLDERS = "Folders";
 const SHEET_NAME_RATINGS = "Ratings";
 const SHEET_NAME_API = "API_KEY";
-const GOOGLE_CLIENT_ID = "1069445355837-u97af72e6kh3olq6hd8tkpq6vboodn7n.apps.googleusercontent.com"; // sama dengan data-client_id dalam index.html
+const GOOGLE_CLIENT_ID = "806007384318-e0jbi2okoqqv2einr0jjrubd1rr24ijf.apps.googleusercontent.com"; // sama dengan data-client_id dalam index.html
 
 // Konteks sekolah semasa permintaan ini sahaja. Ditetapkan router
 // selepas lesen sekolah disahkan aktif; semua getter di bawah
