@@ -3382,7 +3382,10 @@ function semakMarkahTesting() {
   const p = pecahanMarkahKumpulan_('GURU BESAR');
   const hasil = { tetapan: tetapanMarkah_(),
     testing: p.TESTING || p.testing || null,
-    kunci: Object.keys(p) };
+    kunci: Object.keys(p),
+    kumpulan: { baris: !!g.length,
+      folderIdAda: !!g[2], folders: folders,
+      bilanganFolder: folders.length }};
   Logger.log(JSON.stringify(hasil)); return hasil;
 }
 function backendGetMarkahTetapan() {
