@@ -6023,11 +6023,11 @@ function infoSekolahSemasaQr() {
   var param = new URLSearchParams(location.search)
     .get('sekolah') || '';
   var keadaan = null;
-  try { keadaan = typeof state !== 'undefined' ? state : null; }
+  try { keadaan = window.ERPH_BRANDING || null; }
   catch (e) { keadaan = null; }
-  var kod = (keadaan && keadaan.kodSekolah) ||
+  var kod = (keadaan && keadaan.kod) ||
     param.toUpperCase();
-  var nama = (keadaan && keadaan.namaSekolah) || kod || 'Sekolah';
+  var nama = (keadaan && keadaan.nama) || kod || 'Sekolah';
   var link;
   if (typeof linkPortalSekolah === 'function')
     link = linkPortalSekolah({ namaLink: param, kodSekolah: kod });
