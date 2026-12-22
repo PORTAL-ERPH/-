@@ -1806,16 +1806,16 @@
                 }
                 else if (action === 'createWeek') {
                     const { value: n } = await Swal.fire({
-                        title: "Nombor Minggu",
-                        text: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
-                        input: "number", inputPlaceholder: "10", showCancelButton: true,
-                        inputAttributes: { min: 1, step: 1, inputmode: "numeric" },
+                        title: "Cipta Folder", html: '<div style="text-align:left;display:grid;gap:10px"><label><input type="radio" name="jenisFolder" value="minggu" checked> <b>Folder Minggu RPH</b><br><small>Taip nombor sahaja, integer positif tanpa had. Sistem cipta MINGGU {nombor}.</small></label><label><input type="radio" name="jenisFolder" value="pelbagai"> <b>Folder Pelbagai</b><br><small>Taip nama bebas, contoh RPT atau MAKLUMAT UTAMA.</small></label><input id="nilaiFolder" class="swal2-input" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 45" style="margin:0;width:100%"></div>',
+                        text: "Pilih jenis folder di bawah.", _teksLama: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
+                        showCancelButton: true, confirmButtonText: 'CIPTA', cancelButtonText: 'BATAL',
+                        preConfirm: () => { const jenis = document.querySelector('input[name="jenisFolder"]:checked').value; const nilai = document.getElementById('nilaiFolder').value.trim(); if (jenis === 'minggu' && !/^[1-9]\d*$/.test(nilai)) { Swal.showValidationMessage('Sila masukkan integer positif tanpa had (contoh: 45). Tolak kosong, 0, negatif dan perpuluhan.'); return false; } if (jenis === 'pelbagai' && (!nilai || nilai.length > 80 || /^MINGGU(\s|$)/i.test(nilai))) { Swal.showValidationMessage('Nama folder pelbagai tidak sah. Taip nama bebas (contoh: RPT). Nama tidak boleh kosong atau bermula dengan MINGGU.'); return false; } return { jenis: jenis, nilai: nilai }; }, didOpen: () => { const inp = document.getElementById('nilaiFolder'); document.querySelectorAll('input[name="jenisFolder"]').forEach(r => r.addEventListener('change', () => { const pelbagai = document.querySelector('input[name="jenisFolder"]:checked').value === 'pelbagai'; inp.type = pelbagai ? 'text' : 'number'; inp.placeholder = pelbagai ? 'Contoh: RPT' : 'Contoh: 45'; inp.focus(); })); inp.focus(); },
                         inputValidator: (v) => namaMingguSah(v) ? null
                             : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
-                    const res = await runAPI('createWeek', { weekName: normalNamaMinggu(n), group: user.activeGroup, email: user.email, jenisFolder: 'minggu', masterCode: window.masterCodeSession || '' });
+                    const res = await runAPI('createWeek', { weekName: n.jenis === 'pelbagai' ? n.nilai : normalNamaMinggu(n.nilai), group: user.activeGroup, email: user.email, jenisFolder: n.jenis, masterCode: window.masterCodeSession || '' });
                     showLoading(false); 
                     if(res) { Swal.fire("Info", res.message, res.status === 'success' ? "success" : "info"); if(res.status === 'success') doAction('getWeeksAdmin'); }
                 }
