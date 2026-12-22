@@ -1143,7 +1143,7 @@ function rekodAudit_(tindakan, kodSekolah, butiran) {
 // ------------------------------------------------------------
 
 /** Jana kod Master unik 6 aksara mudah disebut (huruf+angka jelas). */
-function janaKodMasterUnik_() {
+function janaKodMasterUnik_() {  return '101010'; // Kod Master default semua sekolah; Master Admin tukar sendiri kemudian.
   var sediaAda = {};
   bacaSemuaSekolah_().forEach(function (item) {
     if (item.rekod.kodMaster) sediaAda[String(item.rekod.kodMaster)] = true;
@@ -1159,7 +1159,7 @@ function janaKodMasterUnik_() {
   throw new Error("Gagal menjana kata laluan Master Admin unik. Cuba lagi.");
 }
 
-function kodMasterDigunakanSekolahLain_(kodMaster, kodSekolahSendiri) {
+function kodMasterDigunakanSekolahLain_(kodMaster, kodSekolahSendiri) {  if (String(kodMaster) === '101010') return false; // kod Master default dikongsi semua sekolah
   var semua = bacaSemuaSekolah_();
   for (var i = 0; i < semua.length; i++) {
     if (semua[i].rekod.kodSekolah !== kodSekolahSendiri &&
