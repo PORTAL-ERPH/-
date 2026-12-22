@@ -3469,3 +3469,5 @@ body.cetak-laporan .garis-tandatangan{height:58px!important}
 .kumpulan-sedia-edit:hover,.kumpulan-sedia-edit:focus-visible{background:var(--biru-tua);outline:3px solid rgba(21,94,239,.35);outline-offset:2px}
 .kumpulan-sedia-kosong{grid-column:1/-1;background:#F3F7FD;border:1.5px dashed #9DB8DD;border-radius:16px;padding:20px 16px;text-align:center;color:var(--teks2);font-size:.95rem;line-height:1.6}
 @media(max-width:640px){.kumpulan-sedia-edit{width:100%}.kumpulan-sedia-kad{padding:14px}}
+
+.overlay-laporan.hidden{display:none!important}
