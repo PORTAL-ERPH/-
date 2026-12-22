@@ -1,7 +1,7 @@
 /* ================================================================
    eRPH Komersial Multi-Sekolah — app.js
    Satu app untuk semua sekolah pelanggan. Pautan sekolah:
-   ?sekolah=KODSEKOLAH. Semua permintaan pergi ke pelayan portal
+   /KODSEKOLAH. Semua permintaan pergi ke pelayan portal
    (baris 5 index.html) bersama kod sekolah; nama/logo/
    warna dan tarikh lesen datang dari pelayan yang sama.
    Fail ini mesti diletak sebelah index.html dalam repo yang sama.
@@ -49,14 +49,14 @@
         // --- MOD KOMERSIAL MULTI-SEKOLAH ---
         const KOD_SEKOLAH_URL = (function () {
             try {
-                return String(new URLSearchParams(window.location.search).get('sekolah') || '')
+                var seg = window.location.pathname.split('/').filter(Boolean); var paramLama = new URLSearchParams(window.location.search).get('sekolah'); if (seg.length === 1 && seg[0] !== '-' && seg[0].toLowerCase() !== 'pemilik' && seg[0].indexOf('.') === -1 && /^[A-Za-z0-9][A-Za-z0-9-]{1,30}$/.test(seg[0])) return String(decodeURIComponent(seg[0])); if (paramLama) { document.title = 'Link Lama Tidak Lagi Digunakan'; document.body.innerHTML = '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:linear-gradient(160deg,#064e3b,#059669);padding:20px;box-sizing:border-box"><section style="background:#fff;border-radius:18px;padding:36px 30px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.28)"><h1 style="color:#064e3b;margin:0 0 12px;font-size:1.5rem">Link Lama Tidak Lagi Digunakan</h1><p style="color:#475569;line-height:1.65;margin:0 0 16px">Link portal sekolah format lama telah ditamatkan dan tidak lagi membuka portal sekolah.</p><p style="color:#334155;line-height:1.65;margin:0">Sila gunakan link pendek baharu mengikut kod sekolah anda, dalam format:<br><b style="color:#047857">portal-erph.github.io/KODSEKOLAH</b></p><p style="color:#64748b;line-height:1.6;margin:16px 0 0;font-size:.92rem">Jika anda tidak pasti kod sekolah atau link baharu, sila hubungi admin sekolah anda untuk mendapatkan link dan QR baharu.</p></section></main>'; throw new Error('Link lama tidak lagi digunakan'); } return String('')
                     .trim().toUpperCase();
             } catch (e) { return ''; }
         })();
-        const MOD_KOMERSIAL = !!KOD_SEKOLAH_URL;
-        const MOD_PEMILIK = (function () {
+        if (document.title === 'Link Lama Tidak Lagi Digunakan') throw new Error('Link lama tidak lagi digunakan'); const MOD_KOMERSIAL = !!KOD_SEKOLAH_URL;
+        const MOD_KOMERSIAL = !!KOD_SEKOLAH_URL;const MOD_PEMILIK = (function () {
             try {
-                return new URLSearchParams(window.location.search).get('pemilik') === '1';
+                return new URLSearchParams(window.location.search).get('pemilik') === '1' || window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/pemilik';
             } catch (e) { return false; }
         })();
         window.ERPH_MOD_PEMILIK = MOD_PEMILIK;
@@ -357,13 +357,13 @@
         }
         function bukaPortalSekolah() {
             const input = document.getElementById('inputKodSekolah');
-            const kod = String((input && input.value) || '').trim()
+            const kod = String((input && input.value) || '').trim().toUpperCase()
                 .replace(/[^A-Za-z0-9-]/g, '');
             if (!kod) {
                 Swal.fire('Kod Sekolah', 'Sila masukkan kod sekolah anda dahulu.', 'warning');
                 return;
             }
-            window.location.href = window.location.pathname + '?sekolah=' +
+            window.location.href = '/' +
                 encodeURIComponent(kod);
         }
         window.bukaPortalSekolah = bukaPortalSekolah;
@@ -5177,10 +5177,10 @@ function teksBakiHari(sekolah) {
 }
 
 function linkPortalSekolah(s) {
-  var nama = String((s && s.namaLink) || "").trim().toLowerCase() ||
-    String((s && s.kodSekolah) || "").trim();
-  return window.location.origin + window.location.pathname +
-    "?sekolah=" + encodeURIComponent(nama);
+  var nama = String((s && s.kodSekolah) || "").trim().toUpperCase() ||
+    String((s && s.namaLink) || "").trim().toLowerCase();
+  return window.location.origin + "/" +
+    encodeURIComponent(nama);
 }
 
 function paparSenaraiSekolah() {
@@ -5366,7 +5366,7 @@ function bukaBorangSekolah(sekolah) {
     "</div></div>" +
     '<label for="pp-fNamaLink">Nama link sekolah (pilihan)</label>' +
     '<input type="text" id="pp-fNamaLink" value="' + escapeHtml(s.namaLink || "") + '" placeholder="cth: skselama">' +
-    '<p class="pp-mesej-modal">Link portal jadi <b>?sekolah=' + escapeHtml(s.namaLink || "skselama") + '</b>. ' +
+    '<p class="pp-mesej-modal">Link pendek sekolah: <b>portal-erph.github.io/' + escapeHtml(s.namaLink || "skselama") + '</b>. ' +
     'Huruf kecil a-z, nombor dan sengkang sahaja, unik untuk sekolah ini. ' +
     'Kosongkan untuk guna kod sekolah pada link. Link kod sekolah asal tetap berfungsi. ' +
     '<b>Jika nama link ditukar, link nama lama berhenti berfungsi</b> — beri link baharu kepada sekolah.</p>' +
@@ -6034,8 +6034,8 @@ function infoSekolahSemasaQr() {
   var link;
   if (typeof linkPortalSekolah === 'function')
     link = linkPortalSekolah({ namaLink: param, kodSekolah: kod });
-  else link = location.origin + location.pathname +
-    '?sekolah=' + encodeURIComponent(param || kod.toLowerCase());
+  else link = location.origin +
+    '/' + encodeURIComponent(kod.toUpperCase() || param.toLowerCase());
   return { nama: nama, kod: kod, link: link };
 }
 function paparQrSekolah(info) {
