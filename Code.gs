@@ -3365,6 +3365,13 @@ function ujiLogikMarkah() {
     hasil.blokKedua === 98 && hasil.fileIdPendua === 11;
   Logger.log(JSON.stringify(hasil)); return hasil;
 }
+function semakMarkahTesting() {
+  const p = pecahanMarkahKumpulan_('GURU BESAR');
+  const hasil = { tetapan: tetapanMarkah_(),
+    testing: p.TESTING || p.testing || null,
+    kunci: Object.keys(p) };
+  Logger.log(JSON.stringify(hasil)); return hasil;
+}
 function backendGetMarkahTetapan() {
   const reset = masaResetMarkah_();
   return { status: 'success', tetapan: tetapanMarkah_(),
