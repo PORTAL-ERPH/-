@@ -6140,6 +6140,11 @@ function paparQrSekolah(info) {
 }
 window.paparQrSekolah = paparQrSekolah;
 window.infoSekolahSemasaQr = infoSekolahSemasaQr;
+if (new URLSearchParams(location.search).get('qr') === '1') {
+  setTimeout(function() {
+    paparQrSekolah(infoSekolahSemasaQr());
+  }, 900);
+}
 function tambahQrKadPemilik() {
   document.querySelectorAll('.pp-kad-sekolah')
     .forEach(function(kad) {
