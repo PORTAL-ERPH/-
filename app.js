@@ -6143,6 +6143,24 @@ function paparQrSekolah(info) {
 }
 window.paparQrSekolah = paparQrSekolah;
 window.infoSekolahSemasaQr = infoSekolahSemasaQr;
+(function pratontonTelefon() {
+  const p = new URLSearchParams(location.search);
+  const lebar = Number(p.get('telefon'));
+  if (window.top !== window.self ||
+      [360, 390, 430].indexOf(lebar) < 0) return;
+  const url = new URL(location.href);
+  url.searchParams.delete('telefon');
+  document.body.innerHTML = '';
+  document.body.style.cssText =
+    'margin:0;background:#e2e8f0;overflow:hidden';
+  const bingkai = document.createElement('iframe');
+  bingkai.src = url.href;
+  bingkai.title = 'Pratonton telefon ' + lebar + 'px';
+  bingkai.style.cssText = 'display:block;width:' + lebar +
+    'px;max-width:100vw;height:100dvh;margin:0 auto;border:0;' +
+    'background:#fff;box-shadow:0 0 0 1px #cbd5e1';
+  document.body.appendChild(bingkai);
+})();
 if (new URLSearchParams(location.search).get('qr') === '1') {
   setTimeout(function() {
     paparQrSekolah(infoSekolahSemasaQr());
