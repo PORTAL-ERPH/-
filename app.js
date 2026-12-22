@@ -1313,7 +1313,7 @@
                 if (!terhasil) nota.classList.remove('hidden');
             }, 4500);
         }
-        window.semakButangGoogle = semakButangGoogle;
+        window.semakButangGoogle = semakButangGoogle; window.handleCredentialResponse = handleCredentialResponse; (function pasangButangGoogle(cubaan) { cubaan = cubaan || 0; var elOnload = document.querySelector('.g_id_onload'); var elButang = document.querySelector('.g_id_signin'); if (!elOnload || !elButang) return; if (window.google && google.accounts && google.accounts.id) { try { google.accounts.id.initialize({ client_id: elOnload.getAttribute('data-client_id'), callback: handleCredentialResponse, ux_mode: 'popup', context: 'signin', auto_select: true, itp_support: true }); elButang.innerHTML = ''; google.accounts.id.renderButton(elButang, { type: 'standard', shape: 'rectangular', theme: 'outline', text: 'signin_with', size: 'large', logo_alignment: 'left', width: 280 }); } catch (e) {} return; } if (cubaan < 50) setTimeout(function () { pasangButangGoogle(cubaan + 1); }, 300); })();
 
 
         function handleCredentialResponse(response) {
