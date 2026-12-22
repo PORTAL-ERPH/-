@@ -2019,70 +2019,56 @@ function backendSaveComment(data) {
 
 
 
-function calculateCumulativeScore(group, rawSediaAda) {
+function pecahanMarkahKumpulan_(group, rawSediaAda) {
   const raw = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 15);
-  const tetapan = tetapanMarkah_();
-  const reset = masaResetMarkah_();
-  const final = {}, mingguGuru = {};
-  for (let i = 1; i < raw.length; i++) {
-    if (raw[i][1] !== group) continue;
-    const masa = raw[i][0] instanceof Date ? raw[i][0] : new Date(raw[i][0]);
-    if (reset && !isNaN(masa.getTime()) && masa < reset) continue;
-    const t = raw[i][3];
-    if (!t) continue;
-    final[t] = (final[t] || 0) + pointBarisMarkah_(raw[i], tetapan);
-    const kunciMinggu = t + '|' + raw[i][2];
-    if (!mingguGuru[kunciMinggu]) {
-      mingguGuru[kunciMinggu] = 1;
-      final[t] += tetapan.konsisten;
-    }
-  }
+  const rows = raw.slice(1).filter(function(r) {
+    return r[1] === group && r[3]; });
+  return kiraMarkahRekod_(rows, tetapanMarkah_(),
+    masaResetMarkah_(), function(r) { return r[3]; });
+}
+function calculateCumulativeScore(group, rawSediaAda) {
+  const pecahan = pecahanMarkahKumpulan_(group, rawSediaAda);
+  const final = {};
+  Object.keys(pecahan).forEach(function(k) {
+    final[k] = pecahan[k].total; });
   return final;
 }
-
 function backendGetLeaderboard(data) {
-   return cacheBaca_('leaderboard|' + (data && data.group), 45, function() {
-   try {
-      let scores = calculateCumulativeScore(data.group);
-      let arr = [];
-      for(let k in scores) {
-         arr.push({ name: k, score: parseFloat(scores[k].toFixed(2)) });
-      }
-      arr.sort((a, b) => b.score - a.score);
-      
-      return { status: "success", data: arr.slice(0, 3) };
-   } catch(e) { return { status: "error", message: e.toString() }; }
-   });
-}
-
-function backendGetGlobalStats() {
-  return cacheBaca_('globalStats', 60, function() {
-    try {
-        const sheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
-        const raw = bacaTab_(SHEET_NAME_RATINGS, 15);
-        let stats = {}; 
-        
-        for(let i=1; i<raw.length; i++) {
-            let grp = raw[i][1];
-            let name = raw[i][3];
-            const masaGS = raw[i][0] instanceof Date ? raw[i][0] : new Date(raw[i][0]);
-            if (resetGS && !isNaN(masaGS.getTime()) && masaGS < resetGS) continue;
-            let key = grp + "|" + name;
-            if(!stats[key]) stats[key] = 0;
-            stats[key] += pointBarisMarkah_(raw[i], tetapanGS);
-        }
-        
-        let result = [];
-        for(let k in stats) {
-            let parts = k.split('|');
-            result.push({ group: parts[0], name: parts[1], total: stats[k] });
-        }
-        result.sort((a, b) => b.total - a.total);
-        return { status: "success", data: result };
-    } catch(e) { return { status: "error", message: e.toString() }; }
+  return cacheBaca_('leaderboard|' + (data && data.group), 45, function() {
+  try {
+    const pecahan = pecahanMarkahKumpulan_(data.group);
+    let arr = [];
+    for (let k in pecahan) {
+      arr.push({ name: k,
+        score: parseFloat(pecahan[k].total.toFixed(2)),
+        pecahan: pecahan[k] });
+    }
+    arr.sort((a, b) => b.score - a.score);
+    return { status: "success", data: arr.slice(0, 3) };
+  } catch(e) { return { status: "error", message: e.toString() }; }
   });
 }
-
+function backendGetGlobalStats() {
+  return cacheBaca_('globalStats', 60, function() {
+  try {
+    const raw = bacaTab_(SHEET_NAME_RATINGS, 15);
+    const rows = raw.slice(1).filter(function(r) {
+      return r[1] && r[3]; });
+    const pecahan = kiraMarkahRekod_(rows, tetapanMarkah_(),
+      masaResetMarkah_(), function(r) {
+        return r[1] + '|' + r[3]; });
+    let result = [];
+    for (let k in pecahan) {
+      const i = k.lastIndexOf('|');
+      result.push({ group: k.substring(0, i),
+        name: k.substring(i + 1), total: pecahan[k].total,
+        pecahan: pecahan[k] });
+    }
+    result.sort((a, b) => b.total - a.total);
+    return { status: "success", data: result };
+  } catch(e) { return { status: "error", message: e.toString() }; }
+  });
+}
 function backendGetAllGroups() {
   return cacheBaca_('allGroups', 60, function() {
   try {
@@ -2933,32 +2919,33 @@ function backendGetPublicLeaderboard(data) {
 
       const rekod = bacaTab_(SHEET_NAME_RATINGS, 15);
       const tetapanLB = tetapanMarkah_();
-      const resetLB = masaResetMarkah_();
-      const mingguLB = {};
-      for (let i = 1; i < rekod.length; i++) {
-        const r = rekod[i];
-        if (kumpulan && String(r[1]) !== kumpulan) continue;
-        const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
-        if (isNaN(masa.getTime())) continue;
-        const masaKL = new Date(Utilities.formatDate(masa, zon, "yyyy-MM-dd'T'HH:mm:ss"));
-        if (masaKL < mula || masaKL >= akhir) continue;
-        if (resetLB && masa < resetLB) continue;
-        const nama = String(r[3] || "").trim();
-        if (!nama) continue;
-        const kunci = nama.toLowerCase();
-        if (!peta[kunci]) {
-          if (kumpulan && String(r[1]) !== kumpulan) continue;
-          peta[kunci] = { name: nama, group: String(r[1] || ""), total: 0, files: 0, rated: 0 };
-        }
-        const bintang = parseInt(r[6]) || 0;
-        peta[kunci].total += pointBarisMarkah_(r, tetapanLB);
-        const kunciMingguLB = kunci + '|' + r[2];
-        if (!mingguLB[kunciMingguLB]) { mingguLB[kunciMingguLB] = 1; peta[kunci].total += tetapanLB.konsisten; }
-        peta[kunci].files++;
-        if (bintang > 0) peta[kunci].rated++;
-      }
-
-      const senarai = Object.keys(peta).map(k => peta[k])
+    const resetLB = masaResetMarkah_();
+    const rowsLB = []; const kumpulanLB = {};
+    for (let i = 1; i < rekod.length; i++) {
+      const r = rekod[i];
+      if (kumpulan && String(r[1]) !== kumpulan) continue;
+      const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
+      if (isNaN(masa.getTime())) continue;
+      const masaKL = new Date(Utilities.formatDate(masa, zon,
+        "yyyy-MM-dd'T'HH:mm:ss"));
+      if (masaKL < mula || masaKL >= akhir) continue;
+      if (resetLB && masa < resetLB) continue;
+      const nama = String(r[3] || "").trim(); if (!nama) continue;
+      rowsLB.push(r);
+      if (!kumpulanLB[nama.toLowerCase()])
+        kumpulanLB[nama.toLowerCase()] = String(r[1] || "");
+    }
+    const pecahanLB = kiraMarkahRekod_(rowsLB, tetapanLB, resetLB,
+      function(r) { return String(r[3] || "").trim().toLowerCase(); });
+    Object.keys(pecahanLB).forEach(function(kunci) {
+      if (!peta[kunci]) peta[kunci] = { name: kunci,
+        group: kumpulanLB[kunci] || "", total: 0, files: 0, rated: 0 };
+      peta[kunci].total = pecahanLB[kunci].total;
+      peta[kunci].files = pecahanLB[kunci].files;
+      peta[kunci].rated = pecahanLB[kunci].rated || 0;
+      peta[kunci].pecahan = pecahanLB[kunci];
+    });
+    const senarai = Object.keys(peta).map(k => peta[k])
         .sort((a, b) => (b.total - a.total) || (b.rated - a.rated) || a.name.localeCompare(b.name));
       return { status: "success", group: kumpulan, tempoh: tempoh, label: label,
                groups: senaraiKumpulan, data: senarai };
@@ -3197,11 +3184,12 @@ function backendGetThumbnails(data) {
    2. bintang   — setiap bintang penilaian ketua (1-5)
    3. refleksi  — refleksi guru ditulis pada fail
    4. konsisten — bonus setiap minggu yang ada hantaran
-   5. awal      — bonus hantar awal minggu (Isnin-Selasa)
+   5. awal: sekali sahaja seminggu jika hantar Isnin-Selasa
    Reset: rekod sebelum masa reset tidak dikira lagi
    (fail dan bintang asal tidak dipadam).
    ============================================================ */
-const MARKAH_LALAI = { hantar: 10, bintang: 5, refleksi: 5, konsisten: 5, awal: 3 };
+const MARKAH_LALAI = { hantar: 10, bintang: 2, refleksi: 3, konsisten: 5, awal: 1 };
+const MARKAH_LALAI_LAMA = { hantar: 10, bintang: 5, refleksi: 5, konsisten: 5, awal: 3 };
 function bacaTetapanDb_(kunci) {
   try {
     const sheet = getSheetSafe(SHEET_NAME_API, ["Kunci", "Nilai"]);
@@ -3239,6 +3227,12 @@ function tetapanMarkah_() {
         const v = Number(t[k]);
         hasil[k] = isFinite(v) && v >= 0 ? v : MARKAH_LALAI[k];
       });
+      const migrasiMarkah = hasil.hantar===10 && hasil.bintang===5 &&
+        hasil.refleksi===5 && hasil.konsisten===5 && hasil.awal===3;
+      if (migrasiMarkah) Object.keys(MARKAH_LALAI).forEach(function(k) {
+        hasil[k] = MARKAH_LALAI[k]; });
+      if (migrasiMarkah) { try { simpanTetapanDb_('MARKAH_TETAPAN',
+        JSON.stringify(hasil)); } catch (e) {} }
       _tetapanMemo = _tetapanMemo || {}; _tetapanMemo.markah = hasil;
       return hasil;
     }
@@ -3256,18 +3250,120 @@ function masaResetMarkah_() {
   return hasil;
 }
 function pointBarisMarkah_(r, tetapan) {
-  // r: baris Ratings (A masa, G bintang, I AI, J refleksi)
-  let point = tetapan.hantar;
-  point += (parseInt(r[6]) || 0) * tetapan.bintang;
+  const bintang = Math.min(5, Math.max(0, parseInt(r[6]) || 0));
+  let point = tetapan.hantar + bintang * tetapan.bintang;
   if (String(r[9] || '').trim()) point += tetapan.refleksi;
-  const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
-  if (!isNaN(masa.getTime())) {
-    try {
-      const hari = Number(Utilities.formatDate(masa, 'Asia/Kuala_Lumpur', 'u')); // 1 Isnin .. 7 Ahad
-      if (hari <= 2) point += tetapan.awal;
-    } catch (e) {}
-  }
   return point;
+}
+function masaBarisMarkah_(r) {
+  const masa = r[0] instanceof Date ? r[0] : new Date(r[0]);
+  return isNaN(masa.getTime()) ? null : masa;
+}
+function hantarAwalMarkah_(r) {
+  const masa = masaBarisMarkah_(r); if (!masa) return false;
+  const hari = Utilities.formatDate(masa, 'Asia/Kuala_Lumpur', 'u');
+  return hari === '1' || hari === '2';
+}
+function nomborMingguMarkah_(label) {
+  const s = String(label || '').toUpperCase();
+  if (s.indexOf('MINGGU') < 0) return null;
+  const digit = s.split('').filter(function(c) {
+    return c >= '0' && c <= '9'; }).join('');
+  return digit ? parseInt(digit, 10) : null;
+}
+/* Logik tunggal: FileID unik, awal sekali seminggu, konsisten
+   hanya setiap blok 4 minggu berturut-turut yang lengkap. */
+function kiraMarkahRekod_(rows, tetapan, reset, kunciFn) {
+  const unik = {}; const senarai = [];
+  (rows || []).forEach(function(r, idx) {
+    if (!r) return;
+    const masa = masaBarisMarkah_(r);
+    if (reset && masa && masa < reset) return;
+    const fileId = String(r[4] || '').trim();
+    const id = fileId ? 'F:' + fileId : 'R:' + idx;
+    if (!unik[id]) {
+      const salin = r.slice(); unik[id] = salin; senarai.push(salin);
+      return;
+    }
+    const sedia = unik[id];
+    sedia[6] = Math.max(parseInt(sedia[6]) || 0, parseInt(r[6]) || 0);
+    if (!String(sedia[9] || '').trim() && String(r[9] || '').trim())
+      sedia[9] = r[9];
+    const masaSedia = masaBarisMarkah_(sedia);
+    if (masa && (!masaSedia || masa < masaSedia)) sedia[0] = r[0];
+  });
+  const hasil = {};
+  senarai.forEach(function(r) {
+    const kunci = kunciFn(r); if (!kunci) return;
+    if (!hasil[kunci]) hasil[kunci] = { total: 0, hantar: 0,
+      bintang: 0, refleksi: 0, awal: 0, konsisten: 0, files: 0,
+      _minggu: {}, _mingguAwal: {} };
+    const a = hasil[kunci]; a.files++;
+    a.hantar += tetapan.hantar;
+    const bintang = Math.min(5, Math.max(0, parseInt(r[6]) || 0));
+    a.bintang += bintang * tetapan.bintang;
+    if (bintang > 0) a.rated = (a.rated || 0) + 1;
+    if (String(r[9] || '').trim()) a.refleksi += tetapan.refleksi;
+    const label = String(r[2] || '').trim().toUpperCase();
+    if (label && hantarAwalMarkah_(r) && !a._mingguAwal[label]) {
+      a._mingguAwal[label] = true; a.awal += tetapan.awal;
+    }
+    const n = nomborMingguMarkah_(label);
+    if (n !== null) a._minggu[n] = true;
+  });
+  Object.keys(hasil).forEach(function(kunci) {
+    const a = hasil[kunci];
+    const minggu = Object.keys(a._minggu).map(Number)
+      .sort(function(x, y) { return x - y; });
+    let streak = 0; let sebelum = null;
+    minggu.forEach(function(n) {
+      streak = (sebelum !== null && n === sebelum + 1) ? streak + 1 : 1;
+      if (streak % 4 === 0) a.konsisten += tetapan.konsisten;
+      sebelum = n;
+    });
+    a.total = a.hantar + a.bintang + a.refleksi + a.awal + a.konsisten;
+    a.minggu = minggu; delete a._minggu; delete a._mingguAwal;
+  });
+  return hasil;
+}
+function jumlahMarkahRekod_(rows, tetapan, reset, kunciFn) {
+  const pecahan = kiraMarkahRekod_(rows, tetapan, reset, kunciFn);
+  const jumlah = {};
+  Object.keys(pecahan).forEach(function(k) {
+    jumlah[k] = pecahan[k].total; });
+  return jumlah;
+}
+function ujiLogikMarkah_() {
+  const t = Object.assign({}, MARKAH_LALAI);
+  function baris(minggu, offset, file, bintang, refleksi) {
+    const r = new Array(11).fill('');
+    r[0] = new Date(2026, 11, 21 + offset, 9, 0, 0);
+    r[1] = 'TESTING'; r[2] = 'MINGGU ' + minggu; r[4] = file;
+    r[6] = bintang || 0; r[9] = refleksi || ''; return r;
+  }
+  function jumlah(rows) {
+    return kiraMarkahRekod_(rows, t, null, function(r) {
+      return r[1]; }).TESTING.total;
+  }
+  const minggu = function(senarai) {
+    return senarai.map(function(n, i) {
+      return baris(n, (n - 1) * 7 + 1, 'F' + n + '-' + i); });
+  };
+  const hasil = {
+    satuSelasa: jumlah([baris(1, 1, 'A')]),
+    failKedua: jumlah([baris(1, 1, 'A'), baris(1, 2, 'B')]),
+    bintangRefleksi: jumlah([baris(1, 1, 'A', 5, 'ya')]),
+    tigaMinggu: jumlah(minggu([1, 2, 3])),
+    empatMinggu: jumlah(minggu([1, 2, 3, 4])),
+    streakPutus: jumlah(minggu([1, 2, 3, 5])),
+    blokKedua: jumlah(minggu([1, 2, 3, 4, 6, 7, 8, 9])),
+    fileIdPendua: jumlah([baris(1, 1, 'A'), baris(1, 1, 'A')])
+  };
+  hasil.lulus = hasil.satuSelasa === 11 && hasil.failKedua === 21 &&
+    hasil.bintangRefleksi === 24 && hasil.tigaMinggu === 33 &&
+    hasil.empatMinggu === 49 && hasil.streakPutus === 44 &&
+    hasil.blokKedua === 98 && hasil.fileIdPendua === 11;
+  Logger.log(JSON.stringify(hasil)); return hasil;
 }
 function backendGetMarkahTetapan() {
   const reset = masaResetMarkah_();
@@ -3528,15 +3624,25 @@ function backendGetAnalisisLaporan(data) {
       }
       const bintang = parseInt(r[6]) || 0;
       b.hantaran++; jumlahHantaran++;
-      if (!b.mingguSet[minggu]) { b.mingguSet[minggu] = 1; b.point += tetapan.konsisten; }
+      b.mingguSet[minggu] = 1;
       b.bintang += bintang; jumlahBintang += bintang;
       if (bintang > 0) { b.failBerbintang++; failBerbintang++; }
       if (String(r[9] || "").trim()) { b.refleksi++; jumlahRefleksi++; }
-      b.point += pointBarisMarkah_(r, tetapan);
+      /* point dikira sekali oleh kiraMarkahRekod_ di bawah */
       ikutMinggu[minggu].hantaran++;
       ikutMinggu[minggu].guruSet[kumpulan + "|" + (b.emel || nama.toLowerCase())] = 1;
     });
 
+    const pecahanLaporan = kiraMarkahRekod_(
+      Object.keys(failUnik).map(function(k) { return failUnik[k]; }),
+      tetapan, null, function(r) {
+        return String(r[1] || '').trim() + '|nama:' +
+          String(r[3] || '').trim().toLowerCase(); });
+    senaraiBaris.forEach(function(b) {
+      const p = pecahanLaporan[b.kumpulan + '|nama:' +
+        b.nama.toLowerCase()];
+      if (p) { b.point = p.total; b.pecahan = p; }
+    });
     const keahlian = kumpulanDipilih.reduce((j, k) => j + k.ahli.length, 0);
     const emelUnik = {};
     kumpulanDipilih.forEach(k => k.ahli.forEach(e => { emelUnik[e] = 1; }));
@@ -3549,7 +3655,7 @@ function backendGetAnalisisLaporan(data) {
         hantaran: b.hantaran, mingguLengkap: mingguLengkap,
         bintang: b.bintang,
         purataBintang: b.failBerbintang ? Math.round(b.bintang / b.failBerbintang * 100) / 100 : 0,
-        refleksi: b.refleksi, point: Math.round(b.point * 100) / 100,
+        refleksi: b.refleksi, pecahan: b.pecahan || null, point: Math.round(b.point * 100) / 100,
         status: b.hantaran === 0 ? "Belum hantar"
           : (mingguLengkap >= bilanganMinggu ? "Lengkap" : "Sebahagian") };
     }).sort((a, b) => (b.point - a.point) || a.nama.localeCompare(b.nama));
