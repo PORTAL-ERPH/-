@@ -1373,6 +1373,10 @@ const GOOGLE_CLIENT_ID = "806007384318-e0jbi2okoqqv2einr0jjrubd1rr24ijf.apps.goo
 let KONTEKS_SEKOLAH = null;
 function rekodSemasa_() { return KONTEKS_SEKOLAH ? KONTEKS_SEKOLAH.rekod : null; }
 function kodSemasa_() { const r = rekodSemasa_(); return r ? r.kodSekolah : ""; }
+function dapatkanSheetId_() {
+  const r = rekodSemasa_();
+  return r ? String(r.sheetId || "").trim() : "";
+}
 /** * Tetapkan perkongsian pautan dengan selamat. Folder/fail di dalam * folder induk yang dikongsi ANYONE_WITH_LINK + EDIT mewarisi EDIT; * setSharing VIEW pada anaknya ditolak Google dengan ralat * "Access denied: DriveApp" walaupun akaun pelayan pemiliknya. * Dalam kes itu kekalkan EDIT (akses sebenar memang sudah EDIT * melalui induk) supaya aliran simpan tidak gagal. */ function tetapkanSharingSelamat_LAMA_(item, permission) {   try {     item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, permission);   } catch (e) {     try {       item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);     } catch (e2) {}   } }  function dapatkanSheetId_() { const r = rekodSemasa_(); return r ? String(r.sheetId || "").trim() : ""; }
 function dapatkanFolderId_() { const r = rekodSemasa_(); return r ? String(r.driveFolderId || "").trim() : ""; }
 function dapatkanKodMaster_() { const r = rekodSemasa_(); return r ? String(r.kodMaster || "") : ""; }
