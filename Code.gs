@@ -1373,7 +1373,7 @@ const GOOGLE_CLIENT_ID = "806007384318-e0jbi2okoqqv2einr0jjrubd1rr24ijf.apps.goo
 let KONTEKS_SEKOLAH = null;
 function rekodSemasa_() { return KONTEKS_SEKOLAH ? KONTEKS_SEKOLAH.rekod : null; }
 function kodSemasa_() { const r = rekodSemasa_(); return r ? r.kodSekolah : ""; }
-/** * Tetapkan perkongsian pautan dengan selamat. Folder/fail di dalam * folder induk yang dikongsi ANYONE_WITH_LINK + EDIT mewarisi EDIT; * setSharing VIEW pada anaknya ditolak Google dengan ralat * "Access denied: DriveApp" walaupun akaun pelayan pemiliknya. * Dalam kes itu kekalkan EDIT (akses sebenar memang sudah EDIT * melalui induk) supaya aliran simpan tidak gagal. */ function tetapkanSharingSelamat_(item, permission) {   try {     item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, permission);   } catch (e) {     try {       item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);     } catch (e2) {}   } }  function dapatkanSheetId_() { const r = rekodSemasa_(); return r ? String(r.sheetId || "").trim() : ""; }
+/** * Tetapkan perkongsian pautan dengan selamat. Folder/fail di dalam * folder induk yang dikongsi ANYONE_WITH_LINK + EDIT mewarisi EDIT; * setSharing VIEW pada anaknya ditolak Google dengan ralat * "Access denied: DriveApp" walaupun akaun pelayan pemiliknya. * Dalam kes itu kekalkan EDIT (akses sebenar memang sudah EDIT * melalui induk) supaya aliran simpan tidak gagal. */ function tetapkanSharingSelamat_LAMA_(item, permission) {   try {     item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, permission);   } catch (e) {     try {       item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);     } catch (e2) {}   } }  function dapatkanSheetId_() { const r = rekodSemasa_(); return r ? String(r.sheetId || "").trim() : ""; }
 function dapatkanFolderId_() { const r = rekodSemasa_(); return r ? String(r.driveFolderId || "").trim() : ""; }
 function dapatkanKodMaster_() { const r = rekodSemasa_(); return r ? String(r.kodMaster || "") : ""; }
 function kodMasterSah_(kod) {
@@ -1646,7 +1646,7 @@ function backendCreateFolder(weekName, groupName) {
       }
     }
     const newFolder = DriveApp.getFolderById(targetParentId).createFolder(weekName);
-    tetapkanSharingSelamat_(newFolder, DriveApp.Permission.VIEW);
+    /* Akses pautan diwarisi daripada folder kumpulan; setSharing tidak perlu. */
     
     let folderSheet = getSheetSafe(SHEET_NAME_FOLDERS, ["Week", "ID", "Date", "GroupName"]);
     folderSheet.appendRow([weekName, newFolder.getId(), new Date(), groupName]);
@@ -1726,11 +1726,11 @@ function ciptaFolderMingguKumpulan_(groupName, folderKumpulan) {
   for (let n = 1; n <= 44; n++) namaSemua.push("MINGGU " + n);
   const folderSheet = getSheetSafe(SHEET_NAME_FOLDERS,
     ["Week", "ID", "Date", "GroupName"]);
-  const barisBaharu = [];
+  const barisBaharu = []; const folderDriveSedia = {}; try { const itFolderSedia = folderKumpulan.getFolders(); while (itFolderSedia.hasNext()) { const fdSedia = itFolderSedia.next(); folderDriveSedia[normalNamaMinggu_(fdSedia.getName())] = fdSedia; } } catch (eFolderSedia) {}
   namaSemua.forEach(function (nama) {
     if (sedia[nama]) return;
-    const f = folderKumpulan.createFolder(nama);
-    tetapkanSharingSelamat_(f, DriveApp.Permission.VIEW);
+    const f = folderDriveSedia[nama] || folderKumpulan.createFolder(nama);
+    /* Akses pautan diwarisi daripada folder kumpulan; setSharing tidak perlu dan melambatkan ciptaan 45 folder. */
     barisBaharu.push([nama, f.getId(), new Date(), groupName]);
   });
   if (barisBaharu.length) {
@@ -1765,8 +1765,8 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
     const semak = sahkanSenaraiKumpulan_(adminEmail, memberEmailsStr);
     if (semak.ralat) return { status: "error", message: semak.ralat };
     const userSheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group"]);
-    const groupFolder = DriveApp.getFolderById(dapatkanFolderId_()).createFolder(groupName);
-    tetapkanSharingSelamat_(groupFolder, DriveApp.Permission.VIEW);
+    const helaianKumpulanSedia = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]); const barisKumpulanSedia = helaianKumpulanSedia.getDataRange().getValues(); for (let iK = 1; iK < barisKumpulanSedia.length; iK++) { if (String(barisKumpulanSedia[iK][0] || "").trim().toUpperCase() === String(groupName || "").trim().toUpperCase()) { let bilLengkap = 0; try { bilLengkap = ciptaFolderMingguKumpulan_(barisKumpulanSedia[iK][0], DriveApp.getFolderById(barisKumpulanSedia[iK][2])); } catch (eLengkap) {} return { status: "success", sudahWujud: true, folderDicipta: bilLengkap, message: "Kumpulan " + barisKumpulanSedia[iK][0] + " sudah wujud dan tidak diduakan. Folder minggu yang tiada telah dilengkapkan." }; } } const folderIndukKumpulan = DriveApp.getFolderById(dapatkanFolderId_()); let groupFolder = null; const itKumpulanSedia = folderIndukKumpulan.getFoldersByName(groupName); while (itKumpulanSedia.hasNext()) { const calonFolder = itKumpulanSedia.next(); if (calonFolder.getFolders().hasNext()) { groupFolder = calonFolder; break; } if (!groupFolder) groupFolder = calonFolder; } if (!groupFolder) groupFolder = folderIndukKumpulan.createFolder(groupName);
+    /* Akses pautan folder kumpulan diwarisi daripada folder sekolah; setSharing tidak perlu. */
 
     let groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
     groupSheet.appendRow([groupName, semak.admin, groupFolder.getId(), semak.ahli]);
@@ -3878,4 +3878,25 @@ function resetKodMaster_(data) {
         " berjaya direset dan terus berkuat kuasa. Beri kata laluan baharu ini kepada pentadbir sekolah."
     };
   });
+}
+
+/**
+ * Tetapkan perkongsian pautan hanya jika belum ada.
+ * Folder/fail dalam folder sekolah mewarisi ANYONE_WITH_LINK + EDIT,
+ * jadi percubaan setSharing VIEW yang ditolak Google (kemudian EDIT)
+ * tidak perlu diulang — ia melambatkan ciptaan folder kumpulan.
+ * Akses tidak dilonggarkan melebihi keadaan semasa.
+ */
+function tetapkanSharingSelamat_(item, permission) {
+  try {
+    if (item.getSharingAccess() === DriveApp.Access.ANYONE_WITH_LINK) {
+      var izinSedia = item.getSharingPermission();
+      if (izinSedia === DriveApp.Permission.EDIT || izinSedia === permission) return;
+    }
+  } catch (eSemak) {}
+  try {
+    item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, permission);
+  } catch (e) {
+    try { item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT); } catch (e2) {}
+  }
 }
