@@ -1,0 +1,353 @@
+KEMAS KINI TERKINI — FOLDER SEKOLAH AUTO (cache ?v=20261222-foldersekolah1)
+- Sekolah yang guna rekod lalai pemilik: sistem cipta satu folder "KOD - NAMA SEKOLAH" dalam storan portal pemilik, rekod sekolah diletakkan di dalam folder itu dan subfolder storan fail RPH juga di dalam folder sekolah yang sama.
+- Rekod lesen simpan ID rekod, ID subfolder storan fail (digunakan semua operasi fail) dan ID storan sekolah; kad panel pemilik papar ID rekod dan ID storan (folder sekolah) dalam Maklumat teknikal, lencana REKOD PEMILIK (AUTO) kekal.
+- Sekolah sedia ada yang IDnya sudah lengkap tidak diusik atau dipindah automatik; struktur baharu untuk daftar baharu dan rekod auto semula jika ID kosong. Folder/rekod/subfolder nama sama digunakan semula supaya daftar terhenti separuh tidak mencipta pendua.
+- Code.gs berubah: selepas publish, deploy New version pada deployment sedia ada supaya struktur folder sekolah auto berkuat kuasa.
+
+KEMAS KINI TERKINI — KATA LALUAN PEMILIK TAB KEY A1 (cache ?v=20261222-katapemilik1)
+- Kata laluan pemilik tidak lagi tertanam dalam Code.gs. Sistem auto-cipta tab KEY dalam rekod utama lesen jika belum ada dan membaca kata laluan dari sel A1 tab KEY setiap tindakan pemilik (cache pendek 15 saat); tukar A1 dalam rekod terus berkuat kuasa tanpa deploy.
+- PERALIHAN SELAMAT TANPA KUNCI KELUAR: selepas publish dan deploy New version, pemilik log masuk panel pemilik sekali dengan kata laluan semasa — sistem sahkan melalui hash migrasi (nilai asal tidak tertanam dalam kod baharu) dan auto-isi A1 tab KEY dengan nilai itu. Selepas itu A1 jadi sumber kebenaran tunggal dan hash migrasi tidak lagi digunakan.
+- SELEPAS LOG MASUK PERTAMA: segera tukar kata laluan pemilik melalui butang TUKAR KATA LALUAN PEMILIK dalam panel (minimum 8 aksara) kerana kata laluan lama pernah tertanam dalam kod/repo. Tukar dalam panel menulis terus ke A1 tab KEY.
+- Pastikan rekod utama lesen tidak dikongsi pautan — akses pemilik sahaja, kerana A1 tab KEY menyimpan kata laluan pemilik.
+- Panel pemilik: butang TUKAR KATA LALUAN PEMILIK sahkan semasa + baharu dua kali; sesi semasa dikemas kini selepas tukar.
+- Code.gs BERUBAH: selepas publish, tampal Code.gs terkini dan deploy New version pada deployment sedia ada (URL kekal sama), kemudian buat log masuk pertama di atas.
+- Zip dipaparkan di chat dahulu. Jangan publish sehingga pemilik kata publish.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — CETAK ANALISIS LAPORAN PENGHANTARAN RPH (cache ?v=20261221-laporan1)
+- Master Admin: menu baharu CETAK ANALISIS LAPORAN — pilih Semua Kumpulan atau kumpulan tertentu dan tempoh MINGGU mula hingga akhir, pratonton dahulu, kemudian cetak/simpan PDF.
+- Ketua kumpulan: kad Analisis Laporan dalam panel kumpulan — kumpulan sendiri sahaja terkunci; pelayan semak emel ketua memang admin kumpulan itu, kumpulan lain ditolak. Guru biasa tiada butang laporan.
+- Laporan A4 profesional: kepala logo dan nama sekolah, tajuk, kumpulan, tempoh, tarikh jana, penyedia, KPI (jumlah guru, hantaran, peratus penghantaran, purata bintang, refleksi, belum hantar), carta bar ikut minggu, jadual guru (hantaran, minggu lengkap, purata bintang, refleksi, point, status), senarai guru belum hantar, rumusan automatik dari data sebenar, tandatangan penyedia dan pentadbir.
+- Pratonton dalam app mesra telefon (skrol) dan komputer; cetakan dialog pelayar A4 kemas dengan kepala jadual berulang. Data kosong dipapar tiada data — tiada fakta direka.
+- Code.gs BERUBAH: selepas publish, tampal fail pelayan terkini dan deploy New version pada deployment sedia ada (URL kekal sama) supaya fungsi laporan berkuat kuasa.
+- Zip dipaparkan di chat dahulu. Jangan publish sehingga pemilik kata publish.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — AYAT NEUTRAL STORAN PORTAL (cache ?v=20261221-neutral1)
+- Semua paparan portal, panel pemilik, panel Master, popup, mesej ralat pelayan dan dokumen dalam pakej ini kini guna ayat neutral: pangkalan data portal, storan portal, rekod sekolah, ID rekod dan ID storan. Jenis storan sebenar tidak dinyatakan dalam paparan.
+- Label kad sekolah dan borang panel pemilik ditukar neutral; lencana sumber rekod dan butang ringkasan rekod sekolah turut dineutralkan. Fungsi kekal sama.
+- Ralat mentah pelayan tidak lagi dipapar kepada pengguna; mesej ralat kini ayat Melayu neutral.
+- Code.gs BERUBAH: selepas publish, tampal fail pelayan terkini dan deploy New version pada deployment sedia ada (URL kekal sama) supaya mesej neutral pelayan berkuat kuasa.
+- Zip dipaparkan di chat dahulu. Jangan publish sehingga pemilik kata publish.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — PANEL PEMILIK GEMPAK (cache ?v=20261221-pemilikgempak1)
+- Skrin Log Masuk Pemilik gempak profesional: hero gradient epoxy logo eRPH besar dengan lencana PUSAT KAWALAN PEMILIK, kad log masuk di tengah skrin telefon dan komputer, latar corak grid dan cahaya halus, ikon kunci bulat, butang Masuk Panel besar epoxy.
+- Nota teknikal sessionStorage dibuang, diganti ayat neutral: Akses pemilik sahaja, kata laluan disemak dengan selamat pada setiap tindakan. Tiada lagi ruang kosong pelik separuh skrin.
+- Selepas log masuk: kepala hero sama, ringkasan statistik lesen berikon (Jumlah Sekolah, Lesen Aktif, Hampir Tamat dalam 30 hari, Disekat), butang Tambah Sekolah hijau jelas, kad sekolah kemas sedia ada dikekalkan.
+- Semua fungsi panel pemilik berfungsi sama: daftar, edit, lanjut lesen, sekat/nyahsekat, reset Master, padam dan salin link.
+- Ujian visual telefon dan komputer 20/20 (log masuk dan panel mock, statistik 3/2/1/1, tiada limpahan, screenshot disemak mata); regresi panel pemilik 14/14, frontend 25/25, menu Master 42/42, kelulusan 18/18, kad kemas 16/16.
+- Code.gs tidak diubah dalam kemas kini paparan ini — deploy semula tidak diperlukan.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — PRESTASI PENGGUNA SERENTAK (cache ?v=20261221-prestasi1)
+- Cache berlapis: rekod lesen dicache pelayan 45 saat (200 semak lesen mock hanya buka rekod portal sekali), senarai kumpulan/pengguna/papan pendahulu/matrik/tetapan cache 45-60 saat diskop sekolah dan dibatalkan automatik bila data ditulis; data besar dipecah ketul supaya cache tidak gagal senyap melebihi had 100KB.
+- Kunci global hanya untuk tulisan pendek: muat naik fail, cipta folder minggu, daftar kumpulan dan log masuk Google berjalan selari merentas sekolah; append rekod kritikal kekal dikunci pendek.
+- Bacaan rekod kolum perlu sahaja dan memo dalam satu permintaan; status pengguna menunggu dicache; thumbnail lebih ringan (320px) dan dimuat hanya bila kad hampir nampak.
+- Telefon: papan pendahulu/matrik awam papar cache peranti serta-merta kemudian segar senyap, permintaan sama digabung, carian didebounce, muat naik dua fail selari, animasi hormati kurang gerakan.
+- Ujian beban mock 7/7: 200 papan pendahulu tiada bacaan rekod tambahan selepas cache panas; regresi frontend 25/25, panel pemilik 14/14, menu Master 42/42, kelulusan 18/18, point 9/9, link 13/13, logo 20/20, sesi 6/6, satu pelayan 20/20.
+- Code.gs BERUBAH: selepas publish, tampal Code.gs terkini dan deploy New version pada deployment sedia ada (URL kekal sama) supaya pengoptimuman pelayan berkuat kuasa.
+- Had jujur: pangkalan data dan storan portal dan kuota akaun pemilik tetap ada had; cache mengurangkan beban berulang dengan banyak tetapi bukan tanpa had. Jika sekolah sangat banyak dan serentak pada minit sama, muat naik fail besar tetap tertakluk kuota storan dan pelayan portal akaun pemilik.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — MENU MASTER IKON BULAT ATAS TENGAH (cache ?v=20261221-menumaster3)
+- Ikon menu Master Admin tidak lagi lonjong: ikon bulat sempurna di atas tengah kad, tajuk dan ringkasan di tengah bawah ikon. Punca lonjong ialah peraturan global yang memotong lebar ikon; kini saiz ikon tetap dan aspect-ratio 1.
+- Kad sekata padat grid 2 lajur telefon, 3-4 lajur komputer, warna ikon berbeza kekal, lencana menunggu jelas, semua butang dan blok berfungsi sama.
+- Code.gs tidak diubah — deploy semula tidak diperlukan untuk paparan menu ini.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — MENU MASTER KEMAS PADAT (cache ?v=20261221-menumaster2)
+- Kad menu Master Admin dipadatkan: ikon bulat epoxy berwarna berbeza setiap fungsi di kiri, tajuk dan ringkasan pendek sebaris, tinggi kad sekata jauh lebih rendah, grid 2 lajur telefon dan 3-4 lajur komputer.
+- Lencana merah bilangan pendaftaran menunggu kekal jelas di bucu kad; kesan tekan epoxy; semua 10 butang menu, blok dalaman, butang kembali dan kekal selepas refresh berfungsi sama.
+- Code.gs tidak diubah — deploy semula tidak diperlukan untuk paparan menu ini.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — POINT MARKAH TIDAK KOSONG (cache ?v=20261221-point1)
+- Punca medan Pengiraan Markah kosong: sesi Master Admin yang dipulihkan membuka panel sebelum semakan lesen selesai, panggilan tetapan markah ditolak senyap, dan medan tiada nilai lalai dalam paparan.
+- Kini nilai lalai asal terpapar serta-merta (Hantar 10, Bintang 5, Refleksi 5, Konsisten 5, Hantar Awal 3), nilai tersimpan pelayan menggantikannya bila sampai, dan data panel dimuat semula selepas lesen aktif.
+- Simpan point berfungsi, medan kosong ditolak dengan amaran (tidak lagi tersimpan 0 senyap), nilai kekal selepas refresh, input nombor mesra telefon.
+- Code.gs tidak diubah dalam pembaikan ini — deploy semula tidak diperlukan untuk point ini. Nota lama kekal: Code.gs versi kelulusan pendaftaran masih perlu deploy New version jika belum dibuat.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — TELEFON-DAHULU v2 (cache ?v=20261221-telefon2)
+- Semua paparan telefon 360/390/430px diaudit semula: portal awam, papan pendahulu, matrik, popup log masuk/daftar/menunggu, Pilih Kumpulan, ruang guru, panel ketua, Master Admin semua blok termasuk Daftar Kumpulan Baharu dan tagging, panel pemilik kad+borang, kod sekolah dan lesen tamat.
+- Placeholder dipendekkan supaya penuh nampak tidak terpotong (cth "Pilih emel (4)", "Cari nama atau emel", "emel@sekolah.edu.my", "Satu emel setiap baris"); panduan pisah koma jadi nota kecil bawah medan.
+- Input/select/textarea fon tepat 16px (elak zum iOS), placeholder 14px, label jelas, kad/blok padding padat, teks badan 14-15px, jarak huruf dikurangkan.
+- Kad langkah mula Kawalan Pusat senarai bernombor padat; kad markah sebaris teks+nombor; senarai pengguna/kumpulan teks penuh atas dan butang baris bawah sekata besar jari.
+- Audit visual telefon 46/46 lulus, tiada limpahan mendatar, komputer kekal kemas. Code.gs tidak diubah — deploy semula tidak diperlukan untuk paparan ini.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail, rata tanpa folder).
+
+KEMAS KINI TERKINI — AUDIT PAPARAN TELEFON SEMUA SKRIN (cache ?v=20261221-telefon1)
+- Semua skrin diaudit Chromium lebar telefon 360px dan 390px: portal awam, papan pendahulu, matrik, popup log masuk/daftar, Pilih Kumpulan kosong dan ada kumpulan, ruang guru, panel ketua dan semakan fail, panel Master Admin, panel pemilik masuk/kad/borang, kod sekolah, lesen tamat dan popup menunggu kelulusan.
+- Kad langkah 1-3 Pilih Kumpulan kini padat sebaris ikon+teks (tinggi kad turun 1,207px kepada 735px pada 360px); SALIN EMEL dan SEMAK SEMULA KUMPULAN kekal besar mesra jari.
+- Butang DASHBOARD UTAMA pada telefon jadi bar bawah tetap lebar penuh dan disorok apabila panel tab/popup/overlay aktif, supaya tidak menutup kandungan.
+- Hero aliran kerja 2x2 padat, podium nama tidak pecah huruf, matrik/legenda padat, folder minggu grid 3 lajur, kad fail tidak melepasi skrin, bintang ketua 44px, popup tengah tidak terpotong, input 16px elak zum automatik.
+- Tiada limpahan mendatar halaman pada semua skrin telefon; paparan komputer disemak tidak rosak. Code.gs tidak diubah dalam kemas kini paparan ini — deploy semula tidak diperlukan untuk perubahan telefon ini.
+- Fail GitHub: index.html, style.css, app.js, Code.gs, BACA-SAYA.txt, PANDUAN-KOMERSIAL.md, SOP-Komersial-eRPH-Sekolah.md (semua fail dalam zip ini, rata tanpa folder).
+
+eRPH KOMERSIAL — SATU PELAYAN PORTAL UNTUK SEMUA SEKOLAH
+=====================================================
+
+KEMAS KINI TERKINI — PENGESAHAN PENDAFTARAN WAJIB
+------------------------------------------------
+- Pendaftaran baharu SENTIASA menunggu pengesahan Master Admin
+  sekolah dahulu, walaupun emel guru sudah ditag dalam
+  kumpulan. Tagging bukan kelulusan.
+- Selepas daftar, guru nampak mesej terima kasih dan diminta
+  maklumkan kepada admin portal eRPH sekolah mereka. Selagi
+  belum diluluskan, guru disekat masuk ruang kerja dan
+  menghantar/menyemak RPH di frontend dan pelayan.
+- Master Admin boleh set No. Telefon Admin (WhatsApp) dalam
+  Tetapan Sekolah. Jika diisi, guru menunggu nampak butang
+  WASAP ADMIN SEKOLAH dengan ayat sopan siap isi (nama penuh,
+  emel dan nama sekolah). Jika kosong, butang tidak dipapar.
+- Rekod baharu yang terlepas AKTIF tanpa cap masa diluluskan
+  akan kembali MENUNGGU dan muncul dalam senarai kelulusan
+  Master Admin untuk disahkan. Pengguna lama sebelum aliran
+  kelulusan kekal aktif.
+- WAJIB: tampal Code.gs terkini dalam pelayan portal dan deploy
+  New version pada deployment sedia ada supaya sekatan pelayan
+  berkuat kuasa. API_URL baris 5 index.html sudah kekal nilai
+  live sedia ada — jangan kosongkan.
+- Zip ini dipaparkan di chat dahulu. Jangan publish GitHub
+  sehingga pemilik kata publish.
+
+STRUKTUR PAKEJ
+--------------
+  index.html        Portal sekolah (upload GitHub).
+  style.css         Gaya paparan (upload GitHub).
+  app.js            Logik portal (upload GitHub).
+  Panel pemilik duduk dalam index.html yang sama,
+  dibuka dengan pautan khas ?pemilik=1 sahaja.
+  Code.gs               SATU pelayan portal: pelayan lesen +
+                        pelayan semua sekolah. Tampal dalam
+                        pelayan portal akaun pemilik sahaja.
+  PANDUAN-KOMERSIAL.md  Panduan pasang langkah demi langkah.
+  SOP-Komersial-eRPH-Sekolah.md  SOP model komersial.
+
+CARA RINGKAS
+------------
+1. Tukar kata laluan pemilik di bahagian atas Code.gs.
+   ID rekod lesen dan ID storan pemilik sudah terisi.
+2. Deploy Code.gs SEKALI sebagai perkhidmatan web dalam akaun pemilik
+   (Execute as: Me, Who has access: Anyone). Salin URL /exec.
+3. Isi URL itu pada baris 5 index.html sahaja.
+   Upload tiga fail app ke satu repo GitHub.
+4. Daftar setiap sekolah dalam panel pemilik. Isi ID rekod +
+   ID storan sekolah itu, atau kosongkan untuk pangkalan data portal
+   auto-cipta berasingan dalam storan portal pemilik.
+   Simpan terus berkuat kuasa — tiada butang hantar, sekolah
+   tidak deploy apa-apa.
+5. Beri pautan ?sekolah=KODSEKOLAH dan kata laluan Master
+   Admin kepada pentadbir sekolah.
+
+NOTA PENTING
+------------
+- Pelayan berjalan dalam akaun pemilik. rekod/storan ID yang
+  diberi sekolah mesti dikongsi akses edit kepada akaun
+  pemilik supaya pelayan boleh mengaksesnya.
+- Kuota akaun pemilik dikongsi semua sekolah pelanggan.
+- Kata laluan Master setiap sekolah unik, boleh ditukar
+  sekolah sendiri, dan pemilik boleh lihat/reset dalam panel.
+- Tarikh tamat lesen hanya pemilik dan Master Admin sekolah
+  nampak. Guru biasa tidak nampak.
+  GitHub awam.
+
+KEMAS KINI LOGO SEKOLAH (muat naik imej)
+---------------------------------------
+- Panel pemilik (?pemilik=1), borang Tambah/Edit Sekolah:
+  butang MUAT NAIK LOGO untuk pilih imej PNG/JPG/WebP
+  (maks 5MB) dari telefon/komputer, pratonton serta-merta,
+  butang BUANG LOGO. Medan URL logo kekal sebagai pilihan;
+  muat naik menggantikan URL. Logo dikecilkan automatik
+  dalam pelayar, disimpan sebagai fail imej dalam folder
+  "Logo Sekolah eRPH" dalam storan portal pemilik, dan rekod
+  sekolah hanya simpan URL logo pendek itu; portal sekolah
+  memaparkannya pada bar atas. Ganti logo: fail logo lama
+  dalam storan portal dibuang automatik selepas simpan berjaya.
+- Master Admin sekolah juga boleh muat naik logo dalam
+  Tetapan Sekolah portal mereka, cara yang sama.
+- Fail GitHub: index.html, style.css, app.js.
+  PENTING: API_URL baris 5 index.html dalam repo live sudah
+  diisi — salin URL sedia ada itu ke baris 5 index.html
+  baharu ini dahulu, jangan timpa dengan baris kosong.
+- Code.gs berubah (logo muat naik disimpan ke storan portal pemilik): tampal
+  semula dalam pelayan portal dan Deploy > Manage deployments
+  > Edit > New version (URL kekal sama). Jangan upload
+  Code.gs ke GitHub awam.
+
+PEMBETULAN RALAT DAFTAR SEKOLAH (logo)
+-------------------------------------
+- Ralat "maximum of 50000 characters in a single cell"
+  dibaiki: logo muat naik tidak lagi disimpan dalam rekod. Selepas pasang kemas kini ini (tiga fail GitHub
+  + Code.gs deploy New version), daftar semula sekolah
+  dengan logo seperti biasa.
+
+KEMAS KINI LINK SEKOLAH + NAMA LINK
+-----------------------------------
+- Kad setiap sekolah dalam panel pemilik (?pemilik=1) kini
+  papar link portal sekolah, dengan butang SALIN LINK
+  SEKOLAH (salin URL penuh) dan BUKA PORTAL (tab baharu).
+- Borang Tambah/Edit Sekolah ada medan "Nama link sekolah"
+  (pilihan, cth: skselama) — link jadi ?sekolah=skselama.
+  Huruf kecil a-z, nombor dan sengkang sahaja, unik dan
+  tidak bertindih kod sekolah lain. Kosong = guna kod
+  sekolah pada link. Link kod sekolah asal tetap berfungsi
+  walaupun nama link ditetapkan. Jika nama link ditukar,
+  link nama lama berhenti berfungsi — beri link baharu
+  kepada sekolah.
+- Langkah pasang kemas kini ini:
+  1. Salin API_URL baris 5 yang sudah diisi dalam repo
+     live ke baris 5 index.html baharu ini dahulu, jangan
+     timpa dengan baris kosong.
+  2. Upload index.html, style.css, app.js ke GitHub.
+  3. Tampal semula Code.gs dalam pelayan portal dan Deploy >
+     Manage deployments > Edit > New version supaya URL
+     kekal sama. Jangan upload Code.gs ke GitHub awam.
+  4. Hard refresh (Ctrl+Shift+R), buka panel pemilik,
+     tekan SALIN LINK SEKOLAH pada kad sekolah untuk
+     salin link, atau Edit untuk tetapkan nama link.
+
+KEMAS KINI PEMBAIKAN AUDIT LIVE (2026-12-21)
+-------------------------------------------
+- Kod sekolah salah/tidak wujud kini papar skrin "Kod Sekolah
+  Tidak Dijumpai" dengan medan masuk kod betul (lesen tamat
+  sebenar kekal skrin lesen tamat). Loading tidak tergantung.
+- Portal kosong: ayat mesra portal baru disediakan untuk
+  guru/awam; Master Admin nampak panduan langkah mula.
+  Kumpulan baharu dapat folder MAKLUMAT UTAMA + MINGGU 1-44
+  automatik; kumpulan lama ada butang CIPTA SEMUA FOLDER
+  MINGGU pada panel kumpulan.
+- Identiti sesi (nama/peranan + sekolah) papar pada bar atas;
+  sesi kekal selepas refresh, hanya Keluar tamatkan sesi.
+- Branding sekolah terakhir disimpan dalam peranti dan
+  dipapar serta-merta; popup log masuk guna logo+nama sekolah.
+- Popup log masuk: tab aktif jelas, butang Google kedua-dua
+  tab, butang Google kedua-dua tab.
+- Penapis papan pendahulu satu aktif jelas + label ikut
+  pilihan; kontras kad matrik diperkuat; kaki portal
+  Bantuan/Privasi/Hubungi Pentadbir; butang dashboard tidak
+  menutup kandungan telefon.
+
+LANGKAH PASANG KEMAS KINI INI
+-----------------------------
+1. Salin API_URL baris 5 yang sudah diisi dalam repo live ke
+   baris 5 index.html baharu — JANGAN timpa dengan baris
+   kosong.
+2. Upload index.html, style.css, app.js ke GitHub. Zip
+   eRPH-Upload-GitHub-Sahaja-3-Fail.zip hanya ada tiga fail
+   ini dan selamat diupload semua isinya.
+3. Code.gs berubah: tampal semula dalam pelayan portal dan
+   Deploy > Manage deployments > Edit > New version supaya
+   URL kekal sama. JANGAN upload Code.gs ke GitHub awam —
+   kata laluan pemilik ada di dalamnya. Jika Code.gs pernah
+   terupload ke repo awam, padam fail itu dari GitHub dan
+   TUKAR kata laluan pemilik kepada yang baharu sebelum
+   deploy, kerana sejarah GitHub masih menyimpan yang lama.
+
+LOG MASUK GOOGLE DELIMA — RALAT 400 origin_mismatch
+--------------------------------------------------
+Ini tetapan Google Cloud Console pemilik, bukan kod app.
+Langkah tepat (sekali sahaja):
+1. Buka console.cloud.google.com dengan akaun Google yang
+   sama yang mencipta OAuth client log masuk portal ini.
+2. Menu APIs & Services > Credentials.
+3. Klik OAuth 2.0 Client ID jenis Web application yang
+   digunakan portal ini (client yang sama seperti dalam
+   index.html — jangan cipta client baharu).
+4. Pada Authorized JavaScript origins, klik ADD URI dan
+   tambah tepat: https://milokopi01.github.io
+   (tanpa laluan repo, tanpa garis miring di hujung).
+5. Klik SAVE. Tunggu beberapa minit, kemudian uji butang
+   log masuk Google pada portal sekolah.
+Selagi origin belum ditambah, butang Google akan gagal —
+tambah origin itu dahulu sebelum guru guna portal.
+
+
+KEMAS KINI LOG MASUK GOOGLE SAHAJA (2026-12-21)
+----------------------------------------------
+- Popup log masuk dibersihkan: kotak nota panjang, borang
+  emel + kata laluan, butang LOG MASUK DENGAN EMEL dan
+  Lupa kata laluan dibuang. Guru dan pentadbir log masuk
+  dengan akaun Google sahaja — Gmail biasa atau DELIMa,
+  tiada sekatan domain emel.
+- Tab DAFTAR: tekan Sign in with Google; akaun portal
+  didaftarkan automatik guna nama dan emel Google, terus
+  log masuk. Selepas daftar, maklumkan pentadbir sekolah
+  supaya emel dimasukkan ke kumpulan yang betul (tagging
+  kekal kerja pentadbir).
+- Pautan "Log masuk Google tidak berfungsi?" membuka popup
+  bantuan ringkas: cuba lagi atau hubungi pentadbir
+  sekolah / WhatsApp bantuan.
+- Langkah pasang: salin API_URL baris 5 live ke index.html
+  baharu, upload index.html + style.css + app.js ke GitHub
+  (zip selamat 3 fail), tampal Code.gs dalam pelayan portal
+  dan deploy New version. Jangan upload Code.gs ke GitHub
+  awam.
+
+KEMAS KINI NAMA PENUH SEMASA DAFTAR
+-----------------------------------
+- Tab DAFTAR popup log masuk: medan NAMA PENUH wajib isi
+  (sekurang-kurangnya 5 aksara) sebelum butang Sign in
+  with Google boleh digunakan. Nama penuh seperti dalam
+  rekod sekolah disimpan sebagai nama paparan pengguna,
+  mengatasi nama akaun Google; emel Google kekal identiti.
+  Nama dipapar pada papan pendahulu dan senarai pengguna.
+- Log masuk kali seterusnya tidak minta nama lagi.
+  Pengguna lama yang nama paparannya kosong/sama emel akan
+  diminta lengkapkan nama penuh sekali selepas log masuk;
+  jika batal, diingatkan semula sesi seterusnya, tidak
+  disekat.
+- Master Admin boleh edit nama penuh pengguna dalam
+  Senarai Pengguna (butang pensel Edit Nama Penuh).
+- Langkah pasang: salin API_URL baris 5 live ke index.html
+  baharu, upload SEMUA fail zip ini ke GitHub sebagai
+  backup, tampal Code.gs dalam pelayan portal dan deploy
+  New version pada deployment sedia ada, hard refresh.
+
+KELULUSAN PENDAFTARAN — SATU GURU SATU EMEL
+------------------------------------------
+- Pendaftaran baharu melalui tab DAFTAR (nama penuh + Google)
+  masuk status MENUNGGU KELULUSAN pentadbir sekolah, bukan
+  terus aktif. Semasa menunggu, guru nampak status jelas dan
+  belum boleh menghantar RPH; papan pendahulu awam boleh
+  dilihat.
+- Log masuk Google terus dengan emel yang belum berdaftar
+  diarahkan daftar nama penuh dahulu — tiada akaun aktif
+  dicipta senyap. Pengguna sedia ada yang sudah diluluskan
+  terus masuk seperti biasa; pengguna lama sebelum kemas
+  kini ini kekal AKTIF, tidak perlu daftar semula.
+- Semasa daftar ada amaran jelas: guna SATU emel sahaja
+  (Gmail biasa atau DELIMa, pilih satu dan kekal). Jika
+  sudah pernah daftar dengan emel lain, jangan daftar akaun
+  kedua — hubungi pentadbir untuk tukar emel.
+- Panel Master Admin ada blok PENDAFTARAN MENUNGGU
+  KELULUSAN dengan lencana bilangan, nama penuh, emel dan
+  tarikh daftar. Butang LULUSKAN (selepas itu tag kumpulan)
+  dan TOLAK, kedua-duanya dengan pengesahan popup. Amaran
+  "mungkin orang sama" keluar automatik jika nama penuh
+  hampir sama atau emel mirip pengguna sedia ada. Sistem
+  tidak auto-gabung dan tidak auto-tag.
+- Tukar emel guru mesti melalui pentadbir: dalam Senarai
+  Pengguna tekan butang Tukar Emel. Rekod, markah, fail dan
+  kumpulan kekal pada akaun sama. Jika emel baharu sudah
+  ada akaun pendua, pentadbir boleh gabung akaun pendua ke
+  akaun utama (markah/fail/kumpulan dipindah, akaun pendua
+  dibuang) dengan pengesahan jelas. Butang Gabung Akaun
+  juga ada pada setiap pengguna.
+- Langkah pasang: salin API_URL baris 5 live ke index.html
+  baharu, upload SEMUA fail zip ini ke GitHub sebagai
+  backup, tampal Code.gs dalam pelayan portal dan deploy
+  New version pada deployment sedia ada, hard refresh.
+  Kolum Status (H) tab user dicipta automatik; kosong =
+  pengguna lama AKTIF.
+
+KEMAS KINI KAD SEKOLAH PANEL PEMILIK (2026-12-21):
+- Kad sekolah panel pemilik dimurnikan mesra telefon dan komputer: kepala logo+nama+kod+lencana kemas, maklumat ringkas berlabel, kunci lesen/link sekolah/kata laluan Master dengan butang Salin, ID rekod dan ID storan dipendekkan dalam bahagian Maklumat teknikal dengan butang Salin ID, butang tindakan grid sekata sama tinggi (Salin Link/Buka Portal/Edit, Lanjut Lesen/Rekod/Reset Master, Nyahsekat atau Sekat/Padam).
+- Tiada perubahan Code.gs dalam kemas kini paparan ini; deploy semula tidak diperlukan untuk kad kemas ini.
+
+KEMAS KINI MENU BUTANG MASTER ADMIN (2026-12-21):
+- Panel Master Admin tidak lagi papar semua blok sekali gus. Fungsi diasingkan dalam 10 butang menu besar: Pendaftaran Menunggu (lencana bilangan), Daftar Kumpulan, Senarai Kumpulan, Senarai Pengguna, Pengiraan Markah, Tetapan Sekolah, Info Lesen, Kata Laluan Master, Papan Pendahulu dan Langkah Mula.
+- Tekan butang menu, hanya blok itu dipapar dengan butang KEMBALI KE MENU MASTER. Telefon grid 2 lajur butang besar jari, komputer 3-4 lajur. Blok terakhir kekal selepas refresh sesi Master.
+- Semua fungsi blok kekal sama: kelulusan, tagging, pengguna, kumpulan, point markah, tetapan sekolah dan telefon admin.
+- Tiada perubahan Code.gs dalam kemas kini ini; deploy semula tidak diperlukan untuk menu Master ini.
