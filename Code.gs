@@ -3370,7 +3370,7 @@ function ujiLogikMarkah() {
   Logger.log(JSON.stringify(hasil)); return hasil;
 }
 function semakMarkahTesting() {
-  KONTEKS_SEKOLAH = cariSekolah_('JBA4015');
+  KONTEKS_SEKOLAH = cariSekolah_('DBA8012');
   const shG = getSheetSafe(SHEET_NAME_GROUPS,
     ["Nama Kumpulan","Admin Emel","Folder ID","Ahli"]);
   const rowsG = shG.getDataRange().getValues();
