@@ -3338,22 +3338,106 @@ html,body{overflow-x:hidden}
 .jadual-laporan small{color:#64748b;font-size:10px;word-break:break-all}
 .status-laporan{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:900;white-space:nowrap}
 .status-lengkap{background:#dcfce7;color:#166534}.status-sebahagian{background:#fef9c3;color:#854d0e}.status-belum{background:#fee2e2;color:#991b1b}
-.senarai-belum-laporan{margin:0;padding-left:22px;font-size:12.5px;line-height:1.9}
+.overlay-laporan,.overlay-laporan *,.kertas-laporan,.kertas-laporan *{box-sizing:border-box}
+.kertas-laporan{max-width:100%;overflow-wrap:break-word}
+.kertas-laporan img,.kertas-laporan table{max-width:100%}
+.balut-belum-laporan{overflow:visible}
+.jadual-belum-laporan{table-layout:fixed}
+.jadual-belum-laporan th:nth-child(1){width:44px}
+.jadual-belum-laporan th:nth-child(3){width:24%}
+.jadual-laporan .bil-laporan{font-weight:800;color:#475569}
+.jadual-laporan .nama-laporan{overflow-wrap:anywhere}
+.jadual-laporan .nama-laporan small{display:block;margin-top:2px;overflow-wrap:anywhere;word-break:break-word}
+.lencana-kumpulan-laporan{display:inline-block;max-width:100%;background:#e0f2fe;color:#075985;
+  border-radius:999px;padding:3px 8px;font-size:10px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
 .tiada-data-laporan{font-size:12.5px;color:#475569;font-weight:600;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:12px}
 .rumusan-laporan{font-size:12.5px;line-height:1.75;text-align:justify;margin:0 0 8px}
 .tandatangan-laporan{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:34px;font-size:12.5px}
 .garis-tandatangan{border-bottom:1.5px solid #334155;height:58px;margin-bottom:8px}
 .kaki-laporan{margin-top:30px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:10.5px;color:#94a3b8;text-align:center}
 @media(max-width:640px){
-  .kertas-laporan{padding:26px 18px}
-  .kepala-laporan-teks h1{font-size:18px}.logo-laporan{width:56px;height:56px}
-  .tajuk-laporan{font-size:16px}.kpi-laporan{grid-template-columns:repeat(2,1fr)}
+  .overlay-laporan{width:100%;max-width:100vw;overflow-x:hidden}
+.bar-laporan{padding:10px 12px;gap:8px}
+.skrol-laporan{width:100%;max-width:100vw;overflow-x:hidden;padding:8px 8px 24px}
+.kertas-laporan{width:100%;max-width:100%;margin:0;padding:18px 14px;border-radius:12px;font-size:13px}
+.kepala-laporan{gap:10px;padding-bottom:10px}
+.kepala-laporan-teks{min-width:0}
+.kepala-laporan-teks p{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.tajuk-laporan{margin:16px 0 12px;line-height:1.35;overflow-wrap:anywhere}
+.meta-laporan{table-layout:fixed;font-size:11.5px}
+.meta-laporan th,.meta-laporan td{padding:6px 8px;overflow-wrap:anywhere}
+.meta-laporan th{border-bottom:0;color:#475569}
+.seksyen-laporan{font-size:13px;margin:18px 0 8px;line-height:1.4}
+.kpi-laporan{gap:8px}.kad-kpi-laporan{padding:9px 6px;min-width:0}
+.kad-kpi-laporan small{font-size:9.5px;line-height:1.3}
+.kad-kpi-laporan b{font-size:18px;overflow-wrap:anywhere}
+.carta-laporan{height:132px;gap:2px;max-width:100%}
+.carta-lajur{min-width:0}.carta-nilai{font-size:9px}
+.carta-label{font-size:8.5px}.nota-carta{font-size:10.5px;line-height:1.45}
+.balut-jadual-laporan,.balut-belum-laporan{overflow:visible;max-width:100%}
+  .kepala-laporan-teks h1{font-size:16px;line-height:1.3;overflow-wrap:anywhere}.logo-laporan{width:44px;height:44px}
+  .tajuk-laporan{font-size:15px}.kpi-laporan{grid-template-columns:repeat(2,1fr)}
   .meta-laporan th,.meta-laporan td{display:block;width:100%}
-  .jadual-laporan{min-width:680px}.tandatangan-laporan{gap:22px}
+  .jadual-laporan{min-width:0;width:100%}
+.jadual-guru-laporan,.jadual-guru-laporan tbody{display:block;width:100%}
+.jadual-guru-laporan thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.jadual-guru-laporan tbody{display:grid;gap:8px}
+.jadual-guru-laporan tr{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;
+  border:1px solid #dbe3ee;border-radius:10px;padding:10px;background:#fff}
+.jadual-guru-laporan tr:nth-child(even){background:#f8fafc}
+.jadual-guru-laporan td{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  min-width:0;padding:3px 0;border:0;text-align:right;overflow-wrap:anywhere}
+.jadual-guru-laporan td::before{content:attr(data-label);flex:0 0 auto;color:#64748b;
+  font-size:10px;font-weight:800;text-transform:uppercase;text-align:left}
+.jadual-guru-laporan .bil-laporan{display:none}
+.jadual-guru-laporan .nama-laporan,.jadual-guru-laporan .kumpulan-laporan{grid-column:1/-1;text-align:left}
+.jadual-guru-laporan .nama-laporan{display:block;font-size:12.5px;line-height:1.4}
+.jadual-guru-laporan .nama-laporan::before{display:none}
+.jadual-guru-laporan .markah-laporan b{font-size:14px;color:#0f2a4a}
+.jadual-guru-laporan .status-laporan{white-space:normal;text-align:center}
+.jadual-belum-laporan{font-size:11.5px;line-height:1.4}
+.jadual-belum-laporan th{padding:7px 6px;font-size:10px}
+.jadual-belum-laporan td{padding:7px 6px;overflow-wrap:anywhere}
+.jadual-belum-laporan th:nth-child(1){width:36px}
+.jadual-belum-laporan th:nth-child(3){width:30%}
+.rumusan-laporan{font-size:12px;line-height:1.6;text-align:left}
+.tiada-data-laporan{font-size:12px;line-height:1.5;padding:10px}
+.tandatangan-laporan{grid-template-columns:1fr;gap:20px;margin-top:24px;font-size:12px}
+.garis-tandatangan{height:42px}.kaki-laporan{margin-top:22px;line-height:1.5;overflow-wrap:anywhere}
   .baris-butang-laporan button{flex:1 1 100%;justify-content:center}
 }
 @media print{
-  @page{size:A4;margin:12mm}
+  @page{size:A4 portrait;margin:12mm}
+body.cetak-laporan .kertas-laporan{box-shadow:none!important;border-radius:0!important;
+  padding:0!important;font-size:12px!important;overflow:visible!important}
+body.cetak-laporan .kepala-laporan{gap:16px!important;padding-bottom:14px!important}
+body.cetak-laporan .logo-laporan{width:72px!important;height:72px!important}
+body.cetak-laporan .kepala-laporan-teks h1{font-size:23px!important}
+body.cetak-laporan .tajuk-laporan{font-size:19px!important;margin:22px 0 14px!important}
+body.cetak-laporan .meta-laporan{font-size:12.5px!important}
+body.cetak-laporan .meta-laporan th,body.cetak-laporan .meta-laporan td{
+  display:table-cell!important;width:auto!important;padding:8px 10px!important}
+body.cetak-laporan .seksyen-laporan{font-size:14.5px!important;margin:22px 0 10px!important;
+  break-after:avoid;page-break-after:avoid}
+body.cetak-laporan .kpi-laporan{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+body.cetak-laporan .carta-laporan{height:170px!important;gap:3px!important}
+body.cetak-laporan .balut-jadual-laporan,body.cetak-laporan .balut-belum-laporan{overflow:visible!important}
+body.cetak-laporan .jadual-guru-laporan{display:table!important;width:100%!important}
+body.cetak-laporan .jadual-guru-laporan thead{position:static!important;width:auto!important;
+  height:auto!important;overflow:visible!important;clip:auto!important;display:table-header-group!important}
+body.cetak-laporan .jadual-guru-laporan tbody{display:table-row-group!important}
+body.cetak-laporan .jadual-guru-laporan tr{display:table-row!important;border:0!important;
+  border-radius:0!important;padding:0!important;background:transparent!important}
+body.cetak-laporan .jadual-guru-laporan td{display:table-cell!important;padding:7px!important;
+  border-bottom:1px solid #e2e8f0!important;text-align:left!important}
+body.cetak-laporan .jadual-guru-laporan td.tengah{text-align:center!important}
+body.cetak-laporan .jadual-guru-laporan td::before{content:none!important}
+body.cetak-laporan .jadual-guru-laporan .bil-laporan{display:table-cell!important}
+body.cetak-laporan .jadual-belum-laporan{font-size:11.5px!important}
+body.cetak-laporan .rumusan-laporan{font-size:12.5px!important;line-height:1.75!important;text-align:justify!important}
+body.cetak-laporan .tandatangan-laporan{grid-template-columns:1fr 1fr!important;gap:44px!important;
+  margin-top:34px!important;break-inside:avoid;page-break-inside:avoid}
+body.cetak-laporan .garis-tandatangan{height:58px!important}
   body.cetak-laporan *{visibility:hidden!important}
   body.cetak-laporan #overlayLaporan,body.cetak-laporan #overlayLaporan *{visibility:visible!important}
   body.cetak-laporan #overlayLaporan{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:100%!important;background:#fff!important}
