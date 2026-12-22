@@ -1810,8 +1810,8 @@
                         text: "Pilih jenis folder di bawah.", _teksLama: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
                         showCancelButton: true, confirmButtonText: 'CIPTA', cancelButtonText: 'BATAL',
                         preConfirm: () => { const jenis = document.querySelector('input[name="jenisFolder"]:checked').value; const nilai = document.getElementById('nilaiFolder').value.trim(); if (jenis === 'minggu' && !/^[1-9]\d*$/.test(nilai)) { Swal.showValidationMessage('Sila masukkan integer positif tanpa had (contoh: 45). Tolak kosong, 0, negatif dan perpuluhan.'); return false; } if (jenis === 'pelbagai' && (!nilai || nilai.length > 80 || /^MINGGU(\s|$)/i.test(nilai))) { Swal.showValidationMessage('Nama folder pelbagai tidak sah. Taip nama bebas (contoh: RPT). Nama tidak boleh kosong atau bermula dengan MINGGU.'); return false; } return { jenis: jenis, nilai: nilai }; }, didOpen: () => { const inp = document.getElementById('nilaiFolder'); document.querySelectorAll('input[name="jenisFolder"]').forEach(r => r.addEventListener('change', () => { const pelbagai = document.querySelector('input[name="jenisFolder"]:checked').value === 'pelbagai'; inp.type = pelbagai ? 'text' : 'number'; inp.placeholder = pelbagai ? 'Contoh: RPT' : 'Contoh: 45'; inp.focus(); })); inp.focus(); },
-                        inputValidator: (v) => namaMingguSah(v) ? null
-                            : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
+                        inputValidator: (v) => ((typeof folderMinggu !== 'undefined' && !folderMinggu) ? (String(v || '').trim().length > 0 && String(v).trim().length <= 80 && !/^MINGGU(\s|$)/i.test(String(v).trim())) : namaMingguSah(v)) ? null
+                            : ((typeof folderMinggu!=='undefined'&&!folderMinggu)?"Tidak diterima. Taip nama bebas teks, contoh RPT 2027. Nama tidak boleh kosong atau bermula dengan MINGGU.":"Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja.")
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
@@ -4848,15 +4848,15 @@
         async function renameWeekPrompt(weekName) { const folderMinggu = /^MINGGU [1-9]\d*$/.test(weekName);
             const { value: newName } = await Swal.fire({
                 title: folderMinggu ? 'Rename Folder Minggu RPH' : 'Rename Folder Pelbagai',
-                text: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
+                text: folderMinggu ? "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
                 input: folderMinggu ? 'number' : 'text',
-                inputValue: (String(weekName).match(/\d+/) || [''])[0],
+                inputValue: folderMinggu ? (String(weekName).match(/\d+/) || [''])[0] : weekName,
                 showCancelButton: true,
                 inputAttributes: { min: 1, step: 1, inputmode: 'numeric' },
-                inputValidator: (v) => namaMingguSah(v) ? null
-                    : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
+                inputValidator: (v) => ((typeof folderMinggu !== 'undefined' && !folderMinggu) ? (String(v || '').trim().length > 0 && String(v).trim().length <= 80 && !/^MINGGU(\s|$)/i.test(String(v).trim())) : namaMingguSah(v)) ? null
+                    : ((typeof folderMinggu!=='undefined'&&!folderMinggu)?"Tidak diterima. Taip nama bebas teks, contoh RPT 2027. Nama tidak boleh kosong atau bermula dengan MINGGU.":"Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja.")
             });
-            const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
+            if (!newName) return; const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
                 const res = await runAPI('renameWeek', { oldName: weekName, newName: namaBaharu, group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
                 showLoading(false);
@@ -4871,12 +4871,12 @@
 
         async function deleteWeekPrompt(weekName) {
             const r = await Swal.fire({
-                title: 'AMARAN PADAM FOLDER!',
-                html: "Anda pasti mahu memadam folder <b>"+weekName+"</b> dari storan portal?<br>Semua data berkaitan akan hilang dari sistem ini.",
+                title: 'Padam folder ini?',
+                html: "Anda pasti mahu memadam folder ini? Fail dalam folder ini akan dipadam. Folder: <b>"+weekName+"</b> dari storan portal?<br>Semua data berkaitan akan hilang dari sistem ini.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#d33',
-                confirmButtonText: 'YA, PADAM TERUS!'
+                confirmButtonText: 'PADAM', cancelButtonText: 'BATAL'
             });
             if(r.isConfirmed) {
                 showLoading(true, "MEMADAM FOLDER...");
