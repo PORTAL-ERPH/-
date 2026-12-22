@@ -43,12 +43,12 @@
 // tab SEKOLAH dan AUDIT dicipta dalam Sheet itu — lesen duduk
 // sekali dalam Sheet yang sama, tiada Sheet baharu. Jika kosong,
 // Sheet baharu "eRPH Lesen Pusat" dicipta automatik.
-var ID_SHEET_LESEN = "1H6Rwb9Gi48gA1aLf7hqDxGV_X1AWlOfctaAr5UMFO_s";
+var ID_SHEET_LESEN = "1z1Wv7P3GMVP-Ed13xtnvJ6rT9L7JPYnpY5cDXPQx2gY";
 
 // Folder Drive pemilik: Sheet/folder database auto-cipta untuk
 // sekolah yang tidak beri ID sendiri akan diletakkan dalam folder
 // ini supaya tersusun di satu tempat dalam Drive pemilik.
-var ID_FOLDER_DRIVE_PEMILIK = "1bc2feg3oP4Mac4-RwdBtkyTEmOVGV4fm";
+var ID_FOLDER_DRIVE_PEMILIK = "1UjRZeHJUl-ikvUVFas1zNiiWP07DfTSj";
 
 // Nama spreadsheet yang dicipta automatik jika ID di atas kosong.
 var NAMA_SHEET_LESEN = "eRPH Lesen Pusat";
