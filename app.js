@@ -838,22 +838,25 @@
                 : '<p class="tiada-data-laporan">Tiada data penghantaran dalam tempoh ini.</p>';
             const barisGuru = (d.guru || []).length
                 ? d.guru.map(function (g, i) {
-                    return '<tr><td class="tengah">' + (i + 1) + '</td><td><b>' + esc(g.nama) + '</b>' +
+                    return '<tr class="baris-guru-laporan"><td class="tengah bil-laporan" data-label="Bil.">' + (i + 1) + '</td><td class="nama-laporan" data-label="Nama Guru"><b>' + esc(g.nama) + '</b>' +
                         '<br><small>' + esc(emelRingkasLaporan(g.emel)) + '</small></td>' +
-                        '<td>' + esc(g.kumpulan) + '</td><td class="tengah">' + g.hantaran + '</td>' +
-                        '<td class="tengah">' + g.mingguLengkap + '/' + tempoh.bilanganMinggu + '</td>' +
-                        '<td class="tengah">' + (g.purataBintang ? g.purataBintang.toFixed(2) : '-') + '</td>' +
-                        '<td class="tengah">' + g.refleksi + '</td><td class="tengah"><b>' + g.point + '</b></td>' +
-                        '<td class="tengah"><span class="status-laporan status-' +
+                        '<td class="kumpulan-laporan" data-label="Kumpulan"><span class="lencana-kumpulan-laporan">' + esc(g.kumpulan) + '</span></td><td class="tengah" data-label="Hantaran">' + g.hantaran + '</td>' +
+                        '<td class="tengah" data-label="Minggu Lengkap">' + g.mingguLengkap + '/' + tempoh.bilanganMinggu + '</td>' +
+                        '<td class="tengah" data-label="Purata Bintang">' + (g.purataBintang ? g.purataBintang.toFixed(2) : '-') + '</td>' +
+                        '<td class="tengah" data-label="Refleksi">' + g.refleksi + '</td><td class="tengah markah-laporan" data-label="Markah"><b>' + g.point + '</b></td>' +
+                        '<td class="tengah status-sel-laporan" data-label="Status"><span class="status-laporan status-' +
                         (g.status === 'Lengkap' ? 'lengkap' : g.status === 'Sebahagian' ? 'sebahagian' : 'belum') +
                         '">' + esc(g.status) + '</span></td></tr>';
                   }).join('')
                 : '<tr><td colspan="9" class="tengah">Tiada data guru dalam pilihan ini.</td></tr>';
             const belum = (d.belumHantar || []).length
-                ? '<ol class="senarai-belum-laporan">' + d.belumHantar.map(function (g) {
-                    return '<li><b>' + esc(g.nama) + '</b> — ' + esc(emelRingkasLaporan(g.emel)) +
-                        ' (' + esc(g.kumpulan) + ')</li>';
-                  }).join('') + '</ol>'
+                ? '<div class="balut-belum-laporan"><table class="jadual-laporan jadual-belum-laporan">' +
+      '<thead><tr><th class="tengah">Bil.</th><th>Nama Guru</th><th>Kumpulan</th></tr></thead><tbody>' +
+      d.belumHantar.map(function (g, i) {
+                    return '<tr><td class="tengah bil-laporan">' + (i + 1) + '</td>' +
+          '<td class="nama-laporan"><b>' + esc(g.nama) + '</b><br><small>' + esc(emelRingkasLaporan(g.emel)) + '</small></td>' +
+                        '<td class="kumpulan-laporan"><span class="lencana-kumpulan-laporan">' + esc(g.kumpulan) + '</span></td></tr>';
+                  }).join('') + '</tbody></table></div>'
                 : '<p class="tiada-data-laporan">Tiada guru yang belum menghantar dalam tempoh ini. Syabas!</p>';
             const rumusan = [];
             if (!k.jumlahHantaran) {
@@ -906,7 +909,7 @@
                     '"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>').join('') + '</div>' +
                 '<h3 class="seksyen-laporan">2. Penghantaran Mengikut Minggu</h3>' + carta +
                 '<h3 class="seksyen-laporan">3. Analisis Mengikut Guru</h3>' +
-                '<div class="balut-jadual-laporan"><table class="jadual-laporan"><thead><tr>' +
+                '<div class="balut-jadual-laporan"><table class="jadual-laporan jadual-guru-laporan"><thead><tr>' +
                 '<th>Bil.</th><th>Nama Guru</th><th>Kumpulan</th><th>Hantaran</th><th>Minggu Lengkap</th>' +
                 '<th>Purata Bintang</th><th>Refleksi</th><th>Point</th><th>Status</th></tr></thead>' +
                 '<tbody>' + barisGuru + '</tbody></table></div>' +
