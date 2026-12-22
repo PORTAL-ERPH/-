@@ -54,7 +54,7 @@
             } catch (e) { return ''; }
         })();
         if (document.title === 'Link Lama Tidak Lagi Digunakan') throw new Error('Link lama tidak lagi digunakan'); const MOD_KOMERSIAL = !!KOD_SEKOLAH_URL;
-        const MOD_KOMERSIAL = !!KOD_SEKOLAH_URL;const MOD_PEMILIK = (function () {
+        const MOD_PEMILIK = (function () {
             try {
                 return new URLSearchParams(window.location.search).get('pemilik') === '1' || window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/pemilik';
             } catch (e) { return false; }
