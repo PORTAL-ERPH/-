@@ -3333,7 +3333,7 @@ function jumlahMarkahRekod_(rows, tetapan, reset, kunciFn) {
     jumlah[k] = pecahan[k].total; });
   return jumlah;
 }
-function ujiLogikMarkah_() {
+function ujiLogikMarkah() {
   const t = Object.assign({}, MARKAH_LALAI);
   function baris(minggu, offset, file, bintang, refleksi) {
     const r = new Array(11).fill('');
