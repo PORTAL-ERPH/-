@@ -3366,6 +3366,19 @@ function ujiLogikMarkah() {
   Logger.log(JSON.stringify(hasil)); return hasil;
 }
 function semakMarkahTesting() {
+  KONTEKS_SEKOLAH = cariSekolah_('JBA4015');
+  const shG = getSheetSafe(SHEET_NAME_GROUPS,
+    ["Nama Kumpulan","Admin Emel","Folder ID","Ahli"]);
+  const rowsG = shG.getDataRange().getValues();
+  const g = rowsG.filter(function(r) {
+    return String(r[0]).trim().toUpperCase() === 'GURU BESAR';
+  })[0] || [];
+  let folders = [];
+  try {
+    const itF = DriveApp.getFolderById(g[2]).getFolders();
+    while (itF.hasNext()) folders.push(itF.next().getName());
+  } catch (e) {}
+  folders.sort();
   const p = pecahanMarkahKumpulan_('GURU BESAR');
   const hasil = { tetapan: tetapanMarkah_(),
     testing: p.TESTING || p.testing || null,
