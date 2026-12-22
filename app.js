@@ -1664,7 +1664,8 @@
                 try {
                     if (!API_URL) throw new Error("API URL tidak dijumpai/kosong.");
                     const kawalan = new AbortController();
-                    const pemasa = setTimeout(() => kawalan.abort(), 45000);
+                    const hadMasa = actionName === 'saveGroup' ? 180000 : 45000;
+        const pemasa = setTimeout(() => kawalan.abort(), hadMasa);
                     let res;
                     try {
                         res = await fetch(API_URL, {
@@ -1687,7 +1688,13 @@
                     }
                 } catch (err) {
                     ralatTerakhir = err && err.name === 'AbortError'
-                        ? new Error("Pelayan mengambil masa terlalu lama. Sila cuba sekali lagi.")
+                        ? new Error(baca ? "Pelayan mengambil masa terlalu lama. " +
+            "Sila cuba sekali lagi." :
+            "Pelayan mengambil masa terlalu lama. Permintaan " +
+            "mungkin sudah berjaya di pelayan - jangan hantar " +
+            "semula dahulu. Semak senarai terkini (contohnya " +
+            "'Kumpulan Sudah Dicipta') untuk sahkan keadaan " +
+            "sebenar sebelum mencuba lagi.")
                         : err;
                     if (cuba < percubaanMaks) {
                         await new Promise(r => setTimeout(r, 700 * cuba + Math.random() * 500));
@@ -2689,10 +2696,15 @@
         // Nilai lalai asal app — mesti sama dengan MARKAH_LALAI pelayan.
         // Medan tidak boleh kosong: jika pelayan belum pernah simpan
         // tetapan atau panggilan gagal, nilai lalai ini dipaparkan.
-        const MARKAH_LALAI = { hantar: 10, bintang: 5, refleksi: 5,
-            konsisten: 5, awal: 3 };
+        const MARKAH_LALAI = { hantar: 10, bintang: 2, refleksi: 3,
+  konsisten: 5, awal: 1 };
         function bersihTetapanMarkah(tetapan) {
-            const hasil = {};
+        if (tetapan && Number(tetapan.hantar) === 10 &&
+            Number(tetapan.bintang) === 5 &&
+            Number(tetapan.refleksi) === 5 &&
+            Number(tetapan.konsisten) === 5 &&
+            Number(tetapan.awal) === 3) tetapan = MARKAH_LALAI;
+        const hasil = {};
             Object.keys(MEDAN_MARKAH).forEach(k => {
                 const v = Number(tetapan && tetapan[k]);
                 hasil[k] = (tetapan && tetapan[k] !== '' && tetapan[k] != null &&
@@ -5807,4 +5819,401 @@ function editKumpulanSediaAda(indeks) {
     editMasterGroup(g.groupName || '', g.adminEmail || '', g.members || '');
 }
 window.editKumpulanSediaAda = editKumpulanSediaAda;
+
+/* QR link sekolah: dijana tempatan dalam pelayar (tiada API luar).
+   Byte mode, ECC M, versi 1-6, mask 0. */
+(function() {
+'use strict';
+var QR_JADUAL = [null,
+  { data: 16, ec: 10, blok: 1, selaras: [] },
+  { data: 28, ec: 16, blok: 1, selaras: [6, 18] },
+  { data: 44, ec: 26, blok: 1, selaras: [6, 22] },
+  { data: 64, ec: 18, blok: 2, selaras: [6, 26] },
+  { data: 86, ec: 24, blok: 2, selaras: [6, 30] },
+  { data: 108, ec: 16, blok: 4, selaras: [6, 34] }];
+var GF_EXP = [], GF_LOG = [];
+(function() {
+  var x = 1;
+  for (var i = 0; i < 255; i++) {
+    GF_EXP[i] = x; GF_LOG[x] = i;
+    x <<= 1; if (x & 256) x ^= 285;
+  }
+  for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+})();
+function gfDarab(a, b) {
+  return a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0;
+}
+function rsPenjana(n) {
+  var p = [1];
+  for (var i = 0; i < n; i++) {
+    var q = [1, GF_EXP[i]];
+    var r = new Array(p.length + 1).fill(0);
+    for (var a = 0; a < p.length; a++)
+      for (var b = 0; b < 2; b++) r[a + b] ^= gfDarab(p[a], q[b]);
+    p = r;
+  }
+  return p;
+}
+function rsBaki(data, ec) {
+  var gen = rsPenjana(ec);
+  var baki = new Array(ec).fill(0);
+  data.forEach(function(bait) {
+    var faktor = bait ^ baki.shift(); baki.push(0);
+    for (var i = 0; i < ec; i++)
+      baki[i] ^= gfDarab(gen[i + 1], faktor);
+  });
+  return baki;
+}
+function dataQr(teks) {
+  var bait = Array.from(new TextEncoder().encode(teks));
+  var versi = 0, jadual = null;
+  for (var v = 1; v <= 6; v++) {
+    if (bait.length + 2 <= QR_JADUAL[v].data) {
+      versi = v; jadual = QR_JADUAL[v]; break;
+    }
+  }
+  if (!versi) throw new Error('Link terlalu panjang untuk QR.');
+  var bit = [];
+  function tambah(nilai, panjang) {
+    for (var i = panjang - 1; i >= 0; i--) bit.push((nilai >>> i) & 1);
+  }
+  tambah(4, 4); tambah(bait.length, 8);
+  bait.forEach(function(b) { tambah(b, 8); });
+  var kapasiti = jadual.data * 8;
+  tambah(0, Math.min(4, kapasiti - bit.length));
+  while (bit.length % 8) bit.push(0);
+  var pad = [236, 17], pi = 0;
+  while (bit.length < kapasiti) tambah(pad[pi++ % 2], 8);
+  var kod = [];
+  for (var i = 0; i < bit.length; i += 8) {
+    var n = 0;
+    for (var j = 0; j < 8; j++) n = (n << 1) | bit[i + j];
+    kod.push(n);
+  }
+  var seblok = jadual.data / jadual.blok;
+  var blokData = [], blokEc = [];
+  for (var b = 0; b < jadual.blok; b++) {
+    var bahagian = kod.slice(b * seblok, (b + 1) * seblok);
+    blokData.push(bahagian);
+    blokEc.push(rsBaki(bahagian, jadual.ec));
+  }
+  var hasil = [];
+  for (var i2 = 0; i2 < seblok; i2++)
+    blokData.forEach(function(x) { hasil.push(x[i2]); });
+  for (var i3 = 0; i3 < jadual.ec; i3++)
+    blokEc.forEach(function(x) { hasil.push(x[i3]); });
+  return { versi: versi, kod: hasil, selaras: jadual.selaras };
+}
+function matriksQr(teks) {
+  var d = dataQr(teks), saiz = 17 + 4 * d.versi;
+  var m = [], fungsi = [];
+  for (var r = 0; r < saiz; r++) {
+    m.push(new Array(saiz).fill(0));
+    fungsi.push(new Array(saiz).fill(false));
+  }
+  function letak(x, y, nilai) {
+    if (x >= 0 && x < saiz && y >= 0 && y < saiz) {
+      m[y][x] = nilai; fungsi[y][x] = true;
+    }
+  }
+  function pencari(x0, y0) {
+    for (var dy = -1; dy <= 7; dy++)
+      for (var dx = -1; dx <= 7; dx++) {
+        var dalam = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
+        var hitam = dalam && (dx === 0 || dx === 6 ||
+          dy === 0 || dy === 6 ||
+          (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4));
+        letak(x0 + dx, y0 + dy, hitam ? 1 : 0);
+      }
+  }
+  pencari(0, 0); pencari(saiz - 7, 0); pencari(0, saiz - 7);
+  for (var i = 8; i < saiz - 8; i++) {
+    letak(i, 6, i % 2 === 0 ? 1 : 0);
+    letak(6, i, i % 2 === 0 ? 1 : 0);
+  }
+  d.selaras.forEach(function(cy) {
+    d.selaras.forEach(function(cx) {
+      if ((cx < 9 && cy < 9) || (cx > saiz - 10 && cy < 9) ||
+          (cx < 9 && cy > saiz - 10)) return;
+      for (var dy = -2; dy <= 2; dy++)
+        for (var dx = -2; dx <= 2; dx++)
+          letak(cx + dx, cy + dy,
+            Math.max(Math.abs(dx), Math.abs(dy)) !== 1 ? 1 : 0);
+    });
+  });
+  for (var f = 0; f < 9; f++) { letak(8, f, 0); letak(f, 8, 0); }
+  for (var f2 = 0; f2 < 8; f2++) {
+    letak(saiz - 1 - f2, 8, 0); letak(8, saiz - 1 - f2, 0);
+  }
+  letak(8, saiz - 8, 1);
+  var bit = [];
+  d.kod.forEach(function(bait) {
+    for (var k = 7; k >= 0; k--) bit.push((bait >>> k) & 1);
+  });
+  if (d.versi > 1) for (var rb = 0; rb < 7; rb++) bit.push(0);
+  var idx = 0, naik = true;
+  for (var x = saiz - 1; x > 0; x -= 2) {
+    if (x === 6) x--;
+    for (var v = 0; v < saiz; v++) {
+      var y = naik ? saiz - 1 - v : v;
+      for (var j = 0; j < 2; j++) {
+        var xx = x - j;
+        if (!fungsi[y][xx]) {
+          var nilai = idx < bit.length ? bit[idx++] : 0;
+          if ((xx + y) % 2 === 0) nilai ^= 1;
+          m[y][xx] = nilai;
+        }
+      }
+    }
+    naik = !naik;
+  }
+  var dataFormat = 0, bakiFormat = dataFormat;
+  for (var q = 0; q < 10; q++)
+    bakiFormat = (bakiFormat << 1) ^
+      (((bakiFormat >>> 9) & 1) * 1335);
+  var bitFormat = ((dataFormat << 10) | bakiFormat) ^ 21522;
+  function bitKe(n) { return (bitFormat >>> n) & 1; }
+  for (var a = 0; a < 6; a++) letak(8, a, bitKe(a));
+  letak(8, 7, bitKe(6)); letak(8, 8, bitKe(7));
+  letak(7, 8, bitKe(8));
+  for (var b = 9; b < 15; b++) letak(14 - b, 8, bitKe(b));
+  for (var c = 0; c < 8; c++) letak(saiz - 1 - c, 8, bitKe(c));
+  for (var e = 8; e < 15; e++)
+    letak(8, saiz - 15 + e, bitKe(e));
+  letak(8, saiz - 8, 1);
+  return m;
+}
+function lukisQr(canvas, teks, saizPx) {
+  var m = matriksQr(teks), n = m.length, zon = 4;
+  var skala = Math.max(1, Math.floor(saizPx / (n + zon * 2)));
+  var dimensi = skala * (n + zon * 2);
+  canvas.width = dimensi; canvas.height = dimensi;
+  canvas.style.width = saizPx + 'px';
+  canvas.style.height = saizPx + 'px';
+  canvas.style.maxWidth = '100%';
+  canvas.style.imageRendering = 'pixelated';
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, dimensi, dimensi);
+  ctx.fillStyle = '#000000';
+  for (var y = 0; y < n; y++)
+    for (var x = 0; x < n; x++)
+      if (m[y][x]) ctx.fillRect((x + zon) * skala,
+        (y + zon) * skala, skala, skala);
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Kod QR link sekolah');
+  return canvas;
+}
+function salinTeksQr(teks) {
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(teks);
+  return new Promise(function(selesai, gagal) {
+    var ta = document.createElement('textarea');
+    ta.value = teks; ta.style.position = 'fixed';
+    ta.style.opacity = '0'; document.body.appendChild(ta);
+    ta.select();
+    try {
+      if (!document.execCommand('copy')) throw new Error('salin');
+      selesai();
+    } catch (e) { gagal(e); }
+    ta.remove();
+  });
+}
+function infoSekolahSemasaQr() {
+  var param = new URLSearchParams(location.search)
+    .get('sekolah') || '';
+  var keadaan = null;
+  try { keadaan = typeof state !== 'undefined' ? state : null; }
+  catch (e) { keadaan = null; }
+  var kod = (keadaan && keadaan.kodSekolah) ||
+    param.toUpperCase();
+  var nama = (keadaan && keadaan.namaSekolah) || kod || 'Sekolah';
+  var link;
+  if (typeof linkPortalSekolah === 'function')
+    link = linkPortalSekolah({ namaLink: param, kodSekolah: kod });
+  else link = location.origin + location.pathname +
+    '?sekolah=' + encodeURIComponent(param || kod.toLowerCase());
+  return { nama: nama, kod: kod, link: link };
+}
+function paparQrSekolah(info) {
+  var lama = document.getElementById('popupQrSekolah');
+  if (lama) lama.remove();
+  var latar = document.createElement('div');
+  latar.id = 'popupQrSekolah';
+  latar.setAttribute('role', 'dialog');
+  latar.setAttribute('aria-modal', 'true');
+  latar.style.cssText = 'position:fixed;inset:0;z-index:99999;' +
+    'background:rgba(15,23,42,.62);display:flex;' +
+    'align-items:center;justify-content:center;padding:16px;' +
+    'box-sizing:border-box;overflow:auto';
+  var kad = document.createElement('div');
+  kad.style.cssText = 'background:#fff;color:#0f172a;' +
+    'width:min(92vw,430px);max-height:94vh;overflow:auto;' +
+    'border-radius:20px;padding:22px;text-align:center;' +
+    'box-shadow:0 24px 60px rgba(0,0,0,.35);' +
+    'font-family:inherit;box-sizing:border-box';
+  var tajuk = document.createElement('h3');
+  tajuk.textContent = info.nama || 'Link Sekolah';
+  tajuk.style.cssText = 'margin:0 0 4px;font-size:20px;' +
+    'font-weight:800;line-height:1.25';
+  var kodEl = document.createElement('div');
+  kodEl.textContent = info.kod || '';
+  kodEl.style.cssText = 'font-weight:700;color:#0369a1;' +
+    'letter-spacing:.08em;margin-bottom:14px';
+  var canvas = document.createElement('canvas');
+  try { lukisQr(canvas, info.link, 320); }
+  catch (e) { kodEl.textContent = e.message; }
+  canvas.style.height = 'auto';
+  var linkEl = document.createElement('div');
+  linkEl.textContent = info.link;
+  linkEl.style.cssText = 'word-break:break-all;font-size:13px;' +
+    'background:#f1f5f9;border-radius:10px;padding:10px;' +
+    'margin:14px 0';
+  var status = document.createElement('div');
+  status.setAttribute('aria-live', 'polite');
+  status.style.cssText = 'min-height:20px;font-size:13px;' +
+    'font-weight:700;color:#047857;margin-bottom:8px';
+  var baris = document.createElement('div');
+  baris.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;' +
+    'justify-content:center';
+  function butang(label, warna, tindakan) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = label;
+    b.style.cssText = 'border:0;border-radius:10px;' +
+      'padding:10px 14px;font-weight:800;cursor:pointer;' +
+      'background:' + warna + ';color:#fff';
+    b.addEventListener('click', tindakan);
+    baris.appendChild(b); return b;
+  }
+  butang('Salin Link', '#0369a1', function() {
+    salinTeksQr(info.link).then(function() {
+      status.textContent = 'Link sekolah telah disalin.';
+    }).catch(function() {
+      status.textContent = 'Salin link di atas secara manual.';
+    });
+  });
+  butang('Kongsi', '#047857', function() {
+    if (navigator.share) {
+      navigator.share({ title: info.nama,
+        text: 'Portal eRPH ' + info.nama, url: info.link })
+        .catch(function(e) {
+          if (e && e.name === 'AbortError') return;
+          salinTeksQr(info.link).then(function() {
+            status.textContent =
+              'Kongsi tidak tersedia; link telah disalin.';
+          });
+        });
+    } else {
+      salinTeksQr(info.link).then(function() {
+        status.textContent =
+          'Kongsi tidak tersedia; link telah disalin.';
+      }).catch(function() {
+        status.textContent = 'Salin link di atas secara manual.';
+      });
+    }
+  });
+  butang('Muat Turun QR PNG', '#7c3aed', function() {
+    var besar = document.createElement('canvas');
+    lukisQr(besar, info.link, 1024);
+    var namaFail = 'QR-' + String(info.kod || 'SEKOLAH')
+      .replace(/[^A-Za-z0-9_-]/g, '') + '.png';
+    besar.toBlob(function(blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = namaFail; document.body.appendChild(a);
+      a.click(); a.remove();
+      setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000);
+      status.textContent = 'QR PNG telah dimuat turun.';
+    }, 'image/png');
+  });
+  var tutup = butang('Tutup', '#475569', function() {
+    latar.remove();
+  });
+  kad.appendChild(tajuk); kad.appendChild(kodEl);
+  kad.appendChild(canvas); kad.appendChild(linkEl);
+  kad.appendChild(status); kad.appendChild(baris);
+  latar.appendChild(kad); document.body.appendChild(latar);
+  latar.addEventListener('click', function(e) {
+    if (e.target === latar) latar.remove();
+  });
+  tutup.focus();
+}
+window.paparQrSekolah = paparQrSekolah;
+window.infoSekolahSemasaQr = infoSekolahSemasaQr;
+function tambahQrKadPemilik() {
+  document.querySelectorAll('.pp-kad-sekolah')
+    .forEach(function(kad) {
+      if (kad.querySelector('.qr-kad-sekolah')) return;
+      var linkEl = kad.querySelector('.pp-link-sekolah');
+      if (!linkEl) return;
+      var link = linkEl.getAttribute('title') ||
+        linkEl.textContent.trim();
+      var namaEl = kad.querySelector('.pp-nama-sekolah');
+      var kodEl = kad.querySelector('.pp-kod-sekolah');
+      var info = { nama: namaEl ? namaEl.textContent.trim() :
+          'Sekolah',
+        kod: kodEl ? kodEl.textContent.trim() : '', link: link };
+      var wrap = document.createElement('div');
+      wrap.className = 'qr-kad-sekolah';
+      wrap.style.cssText = 'display:flex;align-items:center;' +
+        'gap:14px;margin:12px 0;flex-wrap:wrap';
+      var canvas = document.createElement('canvas');
+      try { lukisQr(canvas, link, 96); } catch (e) { return; }
+      canvas.style.height = 'auto';
+      canvas.style.border = '1px solid #e2e8f0';
+      canvas.style.borderRadius = '8px';
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Papar QR';
+      b.className = 'pp-btn pp-putih';
+      b.addEventListener('click', function() {
+        paparQrSekolah(info); });
+      wrap.appendChild(canvas); wrap.appendChild(b);
+      var utama = kad.querySelector('.pp-butang-utama');
+      if (utama) kad.insertBefore(wrap, utama);
+      else kad.appendChild(wrap);
+    });
+}
+function tambahButangQrSemasa(id, label, kelasContoh) {
+  var bekas = document.getElementById(id);
+  if (!bekas || bekas.querySelector('.butang-qr-sekolah')) return;
+  var b = document.createElement('button');
+  b.type = 'button'; b.textContent = label;
+  b.className = 'butang-qr-sekolah';
+  var contoh = kelasContoh ?
+    bekas.querySelector(kelasContoh) : null;
+  if (contoh && contoh.className)
+    b.className += ' ' + contoh.className;
+  else b.style.cssText = 'border:0;border-radius:10px;' +
+    'padding:10px 14px;font-weight:800;cursor:pointer;' +
+    'background:#0369a1;color:#fff;margin:8px 0';
+  b.addEventListener('click', function() {
+    paparQrSekolah(infoSekolahSemasaQr()); });
+  if (id === 'adminPanel') {
+    var kepala = bekas.firstElementChild;
+    if (kepala && kepala.nextSibling)
+      bekas.insertBefore(b, kepala.nextSibling);
+    else bekas.appendChild(b);
+  } else bekas.appendChild(b);
+}
+function segarQrSekolah() {
+  tambahQrKadPemilik();
+  tambahButangQrSemasa('menuMaster',
+    'Kongsi Link & QR', 'button');
+  tambahButangQrSemasa('adminPanel',
+    'Kongsi Link Sekolah / QR', null);
+}
+var pemasaQr = null;
+function jadualSegarQr() {
+  if (pemasaQr) return;
+  pemasaQr = setTimeout(function() {
+    pemasaQr = null; segarQrSekolah();
+  }, 250);
+}
+if (document.readyState === 'loading')
+  document.addEventListener('DOMContentLoaded', segarQrSekolah);
+else segarQrSekolah();
+if (window.MutationObserver && document.body)
+  new MutationObserver(jadualSegarQr).observe(document.body,
+    { childList: true, subtree: true });
+})();
 
