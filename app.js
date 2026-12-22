@@ -4829,36 +4829,36 @@
             
             Swal.fire({
                 title: 'Pilihan Folder: ' + weekName,
-                showDenyButton: !isProtected, // HIDE DELETE BUTTON IF PROTECTED
+                showDenyButton: true, // HIDE DELETE BUTTON IF PROTECTED
                 showCancelButton: true,
                 confirmButtonText: '<span class="material-icons">edit</span> RENAME',
-                denyButtonText: '<span class="material-icons">delete</span> DELETE',
+                denyButtonText: '<span class="material-icons">delete</span> PADAM', cancelButtonText: 'BATAL',
                 cancelButtonText: 'BATAL',
                 confirmButtonColor: '#4f46e5',
                 denyButtonColor: '#d33'
             }).then((result) => {
                 if (result.isConfirmed) {
                     renameWeekPrompt(weekName);
-                } else if (result.isDenied && !isProtected) {
+                } else if (result.isDenied) {
                     deleteWeekPrompt(weekName);
                 }
             });
         }
 
-        async function renameWeekPrompt(weekName) {
+        async function renameWeekPrompt(weekName) { const folderMinggu = /^MINGGU [1-9]\d*$/.test(weekName);
             const { value: newName } = await Swal.fire({
-                title: 'Nombor Minggu Baharu',
+                title: folderMinggu ? 'Rename Folder Minggu RPH' : 'Rename Folder Pelbagai',
                 text: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
-                input: 'number',
+                input: folderMinggu ? 'number' : 'text',
                 inputValue: (String(weekName).match(/\d+/) || [''])[0],
                 showCancelButton: true,
                 inputAttributes: { min: 1, step: 1, inputmode: 'numeric' },
                 inputValidator: (v) => namaMingguSah(v) ? null
                     : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
             });
-            if (newName && normalNamaMinggu(newName) !== normalNamaMinggu(weekName)) {
+            const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
-                const res = await runAPI('renameWeek', { oldName: weekName, newName: normalNamaMinggu(newName), group: user.activeGroup });
+                const res = await runAPI('renameWeek', { oldName: weekName, newName: namaBaharu, group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
                 showLoading(false);
                 if(res && res.status==='success') {
                      Swal.fire("Berjaya", res.message, "success");
@@ -4880,7 +4880,7 @@
             });
             if(r.isConfirmed) {
                 showLoading(true, "MEMADAM FOLDER...");
-                const res = await runAPI('deleteWeek', { weekName: weekName, group: user.activeGroup });
+                const res = await runAPI('deleteWeek', { weekName: weekName, group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
                 showLoading(false);
                 if(res && res.status==='success') {
                      Swal.fire("Berjaya", res.message, "success");
