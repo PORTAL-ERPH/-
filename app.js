@@ -1718,7 +1718,7 @@
                 if (action === 'getWeeksGuru') {
                     // PASS role and userName for coloring logic
                     const weeks = await runAPI('getWeeks', { group: user.activeGroup, role: 'GURU', userName: user.name });
-                    if(!weeks) return;
+                    if (!Array.isArray(weeks) || weeks.length === 0) { window.__cubaWeeks = (window.__cubaWeeks || 0) + 1; if (window.__cubaWeeks <= 5) { setTimeout(() => doAction(action), 1200); return; } weeks = []; } window.__cubaWeeks = 0;
                     const cont = document.getElementById('weekList');
                     cont.innerHTML = weeks.length ? "" :
                         "<p class='mesej-kosong-3d col-span-2'>Folder minggu kumpulan anda sedang disediakan " +
@@ -1757,7 +1757,7 @@
                 else if (action === 'getWeeksAdmin') {
                     // PASS role 'ADMIN' for coloring logic
                     const weeks = await runAPI('getWeeks', { group: user.activeGroup, role: 'ADMIN' });
-                    if(!weeks) return;
+                    if (!Array.isArray(weeks) || weeks.length === 0) { window.__cubaWeeks = (window.__cubaWeeks || 0) + 1; if (window.__cubaWeeks <= 5) { setTimeout(() => doAction(action), 1200); return; } weeks = []; } window.__cubaWeeks = 0;
                     const cont = document.getElementById('adminWeekList');
                     cont.innerHTML = weeks.length ? "" :
                         "<div class='kosong-mesra col-span-2'><b>Belum ada folder minggu untuk kumpulan ini.</b><br>" +
