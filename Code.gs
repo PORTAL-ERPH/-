@@ -3390,6 +3390,14 @@ function semakMarkahTesting() {
     kumpulan: { baris: !!g.length,
       folderIdAda: !!g[2], folders: folders,
       bilanganFolder: folders.length }};
+  const awam = backendGetPublicLeaderboard(
+    { group: '', tempoh: 'tahun' });
+  const awamStr = JSON.stringify(awam);
+  const idxAwam = awamStr.toLowerCase().indexOf('testing');
+  hasil.awam = idxAwam >= 0 ?
+    awamStr.slice(Math.max(0, idxAwam - 80), idxAwam + 700) :
+    awamStr.slice(0, 400);
+  Logger.log(JSON.stringify(hasil)); return hasil;
   Logger.log(JSON.stringify(hasil)); return hasil;
 }
 function backendGetMarkahTetapan() {
