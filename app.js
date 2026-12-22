@@ -2883,7 +2883,7 @@
             const res = { status: 'success', data: dataSedia };
 
             if (!res || res.status === "error") return cont.innerHTML = `<p class='text-xs text-red-500'>Ralat muat turun data.</p>`;
-            window.masterGroupsCache = res.data || [];
+            window.masterGroupsCache = res.data || []; paparKumpulanSediaAda();
             binaDropdownEmel();
             if (typeof isiPilihanKumpulanLaporan === 'function') isiPilihanKumpulanLaporan();
             const panduan = document.getElementById('panduanMulaMaster');
@@ -3345,7 +3345,7 @@
             semakSenaraiEmel();
             paparStatusEmelPilihan();
             document.getElementById('mGAdmin').focus();
-            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            document.getElementById('masterFormTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
 
@@ -5777,3 +5777,34 @@ el("pp-btnMuatSemula").addEventListener("click", function () {
                 }
             };
         })();
+// Senarai kumpulan sudah dicipta dalam skrin Daftar Kumpulan.
+// Guna cache yang sama dengan Senarai Kumpulan; dikemas kini setiap fetchMasterData.
+function paparKumpulanSediaAda() {
+    const senarai = document.getElementById('senaraiKumpulanSediaAda');
+    const bilangan = document.getElementById('bilanganKumpulanSediaAda');
+    if (!senarai) return;
+    const kumpulan = Array.isArray(window.masterGroupsCache) ? window.masterGroupsCache : [];
+    if (bilangan) bilangan.textContent = kumpulan.length + ' kumpulan';
+    if (kumpulan.length === 0) {
+        senarai.innerHTML = '<div class="kumpulan-sedia-kosong">Belum ada kumpulan dicipta. Daftar kumpulan pertama menggunakan borang di atas.</div>';
+        return;
+    }
+    senarai.innerHTML = kumpulan.map(function(g, indeks) {
+        const ahli = g.members ? String(g.members).split(',').filter(m => m.trim() !== '').length : 0;
+        return '<article class="kumpulan-sedia-kad">'
+            + '<h5 class="kumpulan-sedia-nama">' + lbEsc(g.groupName || '-') + '</h5>'
+            + '<p class="kumpulan-sedia-butiran"><strong>Admin:</strong> ' + lbEsc(g.adminEmail || '-') + '</p>'
+            + '<p class="kumpulan-sedia-butiran"><strong>Ahli:</strong> ' + ahli + ' orang</p>'
+            + '<button type="button" class="kumpulan-sedia-edit" onclick="editKumpulanSediaAda(' + indeks + ')">EDIT</button>'
+            + '</article>';
+    }).join('');
+}
+window.paparKumpulanSediaAda = paparKumpulanSediaAda;
+// Indeks cache digunakan supaya nama/emel bertanda petik tidak memecahkan onclick.
+function editKumpulanSediaAda(indeks) {
+    const g = (window.masterGroupsCache || [])[indeks];
+    if (!g) return;
+    editMasterGroup(g.groupName || '', g.adminEmail || '', g.members || '');
+}
+window.editKumpulanSediaAda = editKumpulanSediaAda;
+
