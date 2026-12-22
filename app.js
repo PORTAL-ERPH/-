@@ -697,7 +697,7 @@
         }
 
 
-        // Format nama folder minggu dikunci: MINGGU 1 hingga MINGGU 44.
+        // Folder Minggu RPH: MINGGU + integer positif tanpa had. Folder lain ialah Folder Pelbagai.
         function normalNamaMinggu(nama) {
             const n = String(nama || '').trim().replace(/\s+/g, ' ').toUpperCase();
             // Ketua hanya taip nombor sahaja: 10 -> MINGGU 10.
@@ -706,24 +706,24 @@
         }
         function namaMingguSah(nama) {
             const n = normalNamaMinggu(nama);
-            return /^MINGGU (?:[1-9]|[1-3][0-9]|4[0-4])$/.test(n) || n === 'MAKLUMAT UTAMA';
+            return /^MINGGU [1-9]\d*$/.test(n) || n === 'MAKLUMAT UTAMA';
         }
 
 
         // ---------- CETAK ANALISIS LAPORAN PENGHANTARAN RPH ----------
         // Master Admin: semua kumpulan / kumpulan tertentu.
         // Ketua: kumpulan sendiri sahaja (pelayan semak semula).
-        function isiPilihanMingguLaporan() {
+        function isiPilihanMingguLaporan() { ['laporanMulaMaster','laporanAkhirMaster','laporanMulaKetua','laporanAkhirKetua'].forEach(function(id) { let el = document.getElementById(id); if (!el || el.tagName !== 'SELECT') return; const inp = document.createElement('input'); inp.type = 'number'; inp.id = id; inp.className = el.className; inp.min = '1'; inp.step = '1'; inp.inputMode = 'numeric'; inp.placeholder = id.indexOf('Akhir') !== -1 ? 'Minggu terkini' : '1'; inp.value = id.indexOf('Akhir') !== -1 ? '' : '1'; inp.setAttribute('aria-label', id.indexOf('Akhir') !== -1 ? 'Minggu akhir (kosongkan untuk minggu terkini)' : 'Minggu mula'); el.replaceWith(inp); }); } function isiPilihanMingguLaporanLama() {
             ['laporanMulaMaster', 'laporanAkhirMaster', 'laporanMulaKetua', 'laporanAkhirKetua']
             .forEach(function (id) {
                 const el = document.getElementById(id);
                 if (!el || el.options.length) return;
-                for (let n = 1; n <= 44; n++) {
+                for (let n = 1; n <= 10; n++) {
                     const o = document.createElement('option');
                     o.value = n; o.textContent = 'MINGGU ' + n;
                     el.appendChild(o);
                 }
-                el.value = id.indexOf('Akhir') !== -1 ? '44' : '1';
+                el.value = id.indexOf('Akhir') !== -1 ? '' : '1';
             });
         }
         function isiPilihanKumpulanLaporan() {
@@ -761,7 +761,7 @@
                 payload = { masterCode: window.masterCodeSession,
                     group: (document.getElementById('laporanKumpulanMaster') || {}).value || '',
                     mingguMula: (document.getElementById('laporanMulaMaster') || {}).value || 1,
-                    mingguAkhir: (document.getElementById('laporanAkhirMaster') || {}).value || 44 };
+                    mingguAkhir: (document.getElementById('laporanAkhirMaster') || {}).value || '' };
             } else {
                 if (!user || user.activeRole !== 'ADMIN_KUMPULAN' || !user.activeGroup) {
                     Swal.fire('Akses Diperlukan', 'Laporan ini hanya untuk ketua kumpulan.', 'warning');
@@ -769,7 +769,7 @@
                 }
                 payload = { email: user.email, group: user.activeGroup,
                     mingguMula: (document.getElementById('laporanMulaKetua') || {}).value || 1,
-                    mingguAkhir: (document.getElementById('laporanAkhirKetua') || {}).value || 44 };
+                    mingguAkhir: (document.getElementById('laporanAkhirKetua') || {}).value || '' };
             }
             showLoading(true, 'MENJANA ANALISIS LAPORAN...');
             const res = await runAPI('getAnalisisLaporan', payload);
@@ -1079,7 +1079,7 @@
                 const sesiMaster = !!localStorage.getItem('erph_master_session');
                 senaraiEl.innerHTML = '<div class="lb-kosong kosong-mesra"><b>Folder minggu belum tersedia untuk kumpulan ini.</b><br>' +
                     (sesiMaster
-                        ? 'Kumpulan baharu kini dapat folder MAKLUMAT UTAMA dan MINGGU 1–44 secara automatik. ' +
+                        ? 'Kumpulan baharu kini dapat folder MAKLUMAT UTAMA dan MINGGU 1–10 secara automatik. ' +
                           'Untuk kumpulan lama ini, buka panel kumpulan dan tekan butang cipta semua folder minggu.'
                         : 'Pentadbir sekolah sedang menyediakan folder minggu. Sila semak semula kemudian ' +
                           'atau hubungi pentadbir sekolah anda.') + '</div>';
@@ -1761,7 +1761,7 @@
                     const cont = document.getElementById('adminWeekList');
                     cont.innerHTML = weeks.length ? "" :
                         "<div class='kosong-mesra col-span-2'><b>Belum ada folder minggu untuk kumpulan ini.</b><br>" +
-                        "Tekan butang di bawah untuk cipta MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 44 sekali gus." +
+                        "Tekan butang di bawah untuk cipta MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10 sekali gus." +
                         "<br><button type='button' class='butang-cipta-semua-folder' onclick='ciptaSemuaFolderMinggu()'>" +
                         "CIPTA SEMUA FOLDER MINGGU</button></div>";
                     weeks.forEach((wObj, idx) => {
@@ -1807,15 +1807,15 @@
                 else if (action === 'createWeek') {
                     const { value: n } = await Swal.fire({
                         title: "Nombor Minggu",
-                        text: "Taip nombor sahaja, 1 hingga 44. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
+                        text: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
                         input: "number", inputPlaceholder: "10", showCancelButton: true,
-                        inputAttributes: { min: 1, max: 44, step: 1, inputmode: "numeric" },
+                        inputAttributes: { min: 1, step: 1, inputmode: "numeric" },
                         inputValidator: (v) => namaMingguSah(v) ? null
-                            : "Tidak diterima. Taip nombor minggu 1 hingga 44 sahaja."
+                            : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
-                    const res = await runAPI('createWeek', { weekName: normalNamaMinggu(n), group: user.activeGroup });
+                    const res = await runAPI('createWeek', { weekName: normalNamaMinggu(n), group: user.activeGroup, email: user.email, jenisFolder: 'minggu', masterCode: window.masterCodeSession || '' });
                     showLoading(false); 
                     if(res) { Swal.fire("Info", res.message, res.status === 'success' ? "success" : "info"); if(res.status === 'success') doAction('getWeeksAdmin'); }
                 }
@@ -2906,7 +2906,7 @@
             if (res.data.length === 0) return cont.innerHTML =
                 `<div class='kosong-mesra-master'><b>Belum ada kumpulan.</b> ` +
                 `Daftar kumpulan pertama dalam borang di bawah — folder MAKLUMAT UTAMA ` +
-                `dan MINGGU 1 hingga MINGGU 44 akan dicipta automatik untuk kumpulan itu.</div>`;
+                `dan MINGGU 1 hingga MINGGU 10 akan dicipta automatik untuk kumpulan itu.</div>`;
 
             cont.innerHTML = "";
             res.data.forEach(g => {
@@ -2937,13 +2937,13 @@
         async function ciptaSemuaFolderMinggu() {
             const sah = await Swal.fire({
                 icon: 'question', title: 'Cipta Semua Folder Minggu?',
-                text: 'Folder MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 44 yang belum wujud ' +
+                text: 'Folder MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10 yang belum wujud ' +
                       'untuk kumpulan ' + user.activeGroup + ' akan dicipta automatik.',
                 showCancelButton: true, confirmButtonText: 'YA, CIPTA', cancelButtonText: 'BATAL'
             });
             if (!sah.isConfirmed) return;
             showLoading(true, 'MENCIPTA FOLDER MINGGU...');
-            const res = await runAPI('ciptaSemuaFolderMinggu', { group: user.activeGroup });
+            const res = await runAPI('ciptaSemuaFolderMinggu', { group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
             showLoading(false);
             if (res && res.status === 'success') {
                 Swal.fire('Berjaya', res.message, 'success');
@@ -4848,13 +4848,13 @@
         async function renameWeekPrompt(weekName) {
             const { value: newName } = await Swal.fire({
                 title: 'Nombor Minggu Baharu',
-                text: "Taip nombor sahaja, 1 hingga 44. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
+                text: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder akan jadi MINGGU 10 automatik.",
                 input: 'number',
                 inputValue: (String(weekName).match(/\d+/) || [''])[0],
                 showCancelButton: true,
-                inputAttributes: { min: 1, max: 44, step: 1, inputmode: 'numeric' },
+                inputAttributes: { min: 1, step: 1, inputmode: 'numeric' },
                 inputValidator: (v) => namaMingguSah(v) ? null
-                    : "Tidak diterima. Taip nombor minggu 1 hingga 44 sahaja."
+                    : "Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja."
             });
             if (newName && normalNamaMinggu(newName) !== normalNamaMinggu(weekName)) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
