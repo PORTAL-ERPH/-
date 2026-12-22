@@ -281,7 +281,7 @@ function prosesLogoUntukSimpan_(logo, kodSekolah) {
     var blob = Utilities.newBlob(
       Utilities.base64Decode(m[2]), "image/" + m[1], namaFail);
     var fail = folderLogoPemilik_().createFile(blob);
-    fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tetapkanSharingSelamat_(fail, DriveApp.Permission.VIEW);
     return "https://drive.google.com/thumbnail?id=" + fail.getId() + "&sz=w512";
   } catch (e) {
     throw new Error("Logo tidak dapat disimpan dalam storan portal pemilik. " +
@@ -1373,7 +1373,7 @@ const GOOGLE_CLIENT_ID = "806007384318-e0jbi2okoqqv2einr0jjrubd1rr24ijf.apps.goo
 let KONTEKS_SEKOLAH = null;
 function rekodSemasa_() { return KONTEKS_SEKOLAH ? KONTEKS_SEKOLAH.rekod : null; }
 function kodSemasa_() { const r = rekodSemasa_(); return r ? r.kodSekolah : ""; }
-function dapatkanSheetId_() { const r = rekodSemasa_(); return r ? String(r.sheetId || "").trim() : ""; }
+/** * Tetapkan perkongsian pautan dengan selamat. Folder/fail di dalam * folder induk yang dikongsi ANYONE_WITH_LINK + EDIT mewarisi EDIT; * setSharing VIEW pada anaknya ditolak Google dengan ralat * "Access denied: DriveApp" walaupun akaun pelayan pemiliknya. * Dalam kes itu kekalkan EDIT (akses sebenar memang sudah EDIT * melalui induk) supaya aliran simpan tidak gagal. */ function tetapkanSharingSelamat_(item, permission) {   try {     item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, permission);   } catch (e) {     try {       item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT);     } catch (e2) {}   } }  function dapatkanSheetId_() { const r = rekodSemasa_(); return r ? String(r.sheetId || "").trim() : ""; }
 function dapatkanFolderId_() { const r = rekodSemasa_(); return r ? String(r.driveFolderId || "").trim() : ""; }
 function dapatkanKodMaster_() { const r = rekodSemasa_(); return r ? String(r.kodMaster || "") : ""; }
 function kodMasterSah_(kod) {
@@ -1646,7 +1646,7 @@ function backendCreateFolder(weekName, groupName) {
       }
     }
     const newFolder = DriveApp.getFolderById(targetParentId).createFolder(weekName);
-    newFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tetapkanSharingSelamat_(newFolder, DriveApp.Permission.VIEW);
     
     let folderSheet = getSheetSafe(SHEET_NAME_FOLDERS, ["Week", "ID", "Date", "GroupName"]);
     folderSheet.appendRow([weekName, newFolder.getId(), new Date(), groupName]);
@@ -1700,7 +1700,7 @@ function backendUpload(obj) {
     const newFileName = "[" + obj.userName + "] " + obj.fileName;
     const blob = Utilities.newBlob(Utilities.base64Decode(obj.data), obj.mimeType, newFileName);
     const newFile = DriveApp.getFolderById(targetId).createFile(blob);
-    newFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tetapkanSharingSelamat_(newFile, DriveApp.Permission.VIEW);
     
     const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
     const hasilAppend = denganKunci_(function() {
@@ -1730,7 +1730,7 @@ function ciptaFolderMingguKumpulan_(groupName, folderKumpulan) {
   namaSemua.forEach(function (nama) {
     if (sedia[nama]) return;
     const f = folderKumpulan.createFolder(nama);
-    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tetapkanSharingSelamat_(f, DriveApp.Permission.VIEW);
     barisBaharu.push([nama, f.getId(), new Date(), groupName]);
   });
   if (barisBaharu.length) {
@@ -1766,7 +1766,7 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
     if (semak.ralat) return { status: "error", message: semak.ralat };
     const userSheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group"]);
     const groupFolder = DriveApp.getFolderById(dapatkanFolderId_()).createFolder(groupName);
-    groupFolder.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    tetapkanSharingSelamat_(groupFolder, DriveApp.Permission.VIEW);
 
     let groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
     groupSheet.appendRow([groupName, semak.admin, groupFolder.getId(), semak.ahli]);
