@@ -313,7 +313,7 @@
                 + 'href="' + waPautan + '" target="_blank" rel="noopener">WHATSAPP PERBAHARUI LESEN</a>'
                 + '</div>';
             document.body.appendChild(overlay);
-            const popup = document.getElementById('popupLogMasuk');
+            const popup = document.getElementById('popupLoginOverlay');
             if (popup) popup.classList.add('hidden');
             document.body.style.overflow = 'hidden';
         }
@@ -344,7 +344,7 @@
                 + 'BUKA PORTAL SEKOLAH</button>'
                 + '</div>';
             document.body.appendChild(overlay);
-            const popup = document.getElementById('popupLogMasuk');
+            const popup = document.getElementById('popupLoginOverlay');
             if (popup) popup.classList.add('hidden');
             document.body.style.overflow = 'hidden';
             const input = document.getElementById('inputKodSekolah');
@@ -371,7 +371,7 @@
         async function initKomersial() {
             if (MOD_PEMILIK) {
                 document.title = 'Panel Pemilik — eRPH';
-                document.querySelectorAll('body > nav, body > main, #btnDashboardUtama, #overlayDashboard, #popupLogMasuk, #popupTahniah')
+                document.querySelectorAll('body > nav, body > main, #btnDashboardUtama, #overlayDashboard, #popupLoginOverlay, #popupTahniah')
                     .forEach(function (e) { e.style.display = 'none'; });
                 const panel = document.getElementById('panelPemilikApp');
                 if (panel) panel.classList.add('pp-aktif');
@@ -527,7 +527,7 @@
             } catch (e) { return false; }
         }
         function bukaPopupLogMasuk() {
-            const overlay = document.getElementById('popupLogMasuk');
+            const overlay = document.getElementById('popupLoginOverlay');
             const kad = document.getElementById('loginSection');
             const btn = document.getElementById('btnPopupLogin');
             if (overlay) overlay.classList.remove('hidden');
@@ -536,7 +536,7 @@
             document.body.style.overflow = 'hidden';
         }
         function tutupPopupLogMasuk(lihatDahulu) {
-            const overlay = document.getElementById('popupLogMasuk');
+            const overlay = document.getElementById('popupLoginOverlay');
             const kad = document.getElementById('loginSection');
             const btn = document.getElementById('btnPopupLogin');
             if (overlay) overlay.classList.add('hidden');
@@ -1191,7 +1191,7 @@
         document.addEventListener('keydown', function(e) {
             const overlay = document.getElementById('overlayDashboard');
             if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) tutupDashboardUtama();
-            const popupLogin = document.getElementById('popupLogMasuk');
+            const popupLogin = document.getElementById('popupLoginOverlay');
             if (e.key === 'Escape' && popupLogin && !popupLogin.classList.contains('hidden') && !sudahLogMasuk())
                 tutupPopupLogMasuk(true);
         });
