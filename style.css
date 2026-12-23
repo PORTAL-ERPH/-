@@ -3501,3 +3501,8 @@ body.mod-ubah-kedudukan [data-folder-drag]{outline:2px dashed #14b8a6!important;
 body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 @media (max-width:640px){.btn-ubah-kedudukan{width:100%;min-height:52px}}
 
+/* toolbar-folder17 */
+.toolbar-folder{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:stretch!important;gap:10px!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px!important}
+.toolbar-folder>button{box-sizing:border-box!important;min-height:48px!important;margin:0!important;padding:11px 18px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;border-radius:12px!important}
+@media (max-width:640px){.toolbar-folder{justify-content:stretch!important}.toolbar-folder>button{flex:1 1 140px!important;min-height:52px!important}}
+
