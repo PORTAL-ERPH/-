@@ -1,7 +1,5 @@
 name: check-app
 on: [push, workflow_dispatch]
-permissions:
-  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -9,70 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import pathlib, re, sys
-          p=pathlib.Path('app.js'); lines=p.read_text(encoding='utf-8').split('\n')
+          import pathlib
+          lines=pathlib.Path('Code.gs').read_text(encoding='utf-8').split('\n')
           for i,l in enumerate(lines):
-              if 'SILA BUAT SEMULA' in l or 'SILA SEMAK' in l:
-                  for j in range(max(0,i-30),min(len(lines),i+15)): print('BADGE',j+1,lines[j])
-          start=[i for i,l in enumerate(lines) if 'async function rateFile' in l][0]
-          end=start
-          end=start+29
-          print('RATEFILE',start+1,end+1)
-          new='''        async function rateFile(fid, rating, tName, fName, komenSedia) {
-              const wk = document.getElementById('viewingWeek').innerText;
-              const bintang = Array.from(document.querySelectorAll('.star-icon'))
-                  .filter(el => (el.getAttribute('onclick') || '').includes("'" + fid + "'"));
-              bintang.forEach((el, i) => {
-                  el.classList.toggle('text-yellow-500', i < rating);
-                  el.classList.toggle('text-gray-300', i >= rating);
-              });
-              let res = null;
-              try {
-                  res = await runAPI('rateStar', { fileId: fid, rating: rating, comment: String(komenSedia || ''), commentBy: user.name, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
-              } catch (e) { res = null; }
-              if (!res || res.status !== 'success') {
-                  await Swal.fire({ icon: 'error', title: 'Bintang gagal disimpan', text: (res && (res.message || res.mesej)) || 'Ralat rangkaian. Bintang asal dipulihkan, sila cuba semula.', confirmButtonColor: '#e11d48' });
-                  fetchAdminDashboard(wk);
-                  return;
-              }
-              clearTimeout(window.__segarMingguTimer);
-              window.__segarMingguTimer = setTimeout(() => doAction('getWeeksAdmin'), 1500);
-              if (rating < 3) {
-                  const { value: c } = await Swal.fire({ title: rating < 2 ? '1 Bintang — Sila Tulis Sebab / Ulasan' : '2 Bintang — Sila Tulis Sebab / Ulasan',
-                      html: 'Bintang <b>sudah disimpan</b> dan markah sudah dikemas kini.<br>Tulis sebab/ulasan supaya guru tahu apa yang perlu disemak semula. Komen ini pilihan — tekan Batal jika tidak mahu komen.',
-                      input: 'textarea', inputPlaceholder: 'Contoh: Objektif tidak ikut DSKP. Sila semak semula RPH ini.', inputValue: String(komenSedia || ''),
-                      inputAttributes: { rows: 4, maxlength: 500 },
-                      confirmButtonText: 'SIMPAN KOMEN', showCancelButton: true, cancelButtonText: 'Batal (bintang kekal)' });
-                  if (c && String(c).trim()) {
-                      const rc = await runAPI('saveComment', { fileId: fid, comment: String(c).trim(), commentBy: user.name, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
-                      if (!rc || rc.status !== 'success') {
-                          await Swal.fire({ icon: 'error', title: 'Komen gagal disimpan', text: 'Bintang anda tetap disimpan. Sila cuba simpan komen semula.', confirmButtonColor: '#e11d48' });
-                      }
-                  }
-                  fetchAdminDashboard(wk);
-              }
-          }'''
-          lines=lines[:start]+new.split('\n')+lines[end+1:]
-          s='\n'.join(lines)
-          s=s.replace('SILA BUAT SEMULA (1★)','⚠ SILA SEMAK SEMULA RPH INI (1★)')
-          p.write_text(s,encoding='utf-8')
-          g=pathlib.Path('Code.gs'); gl=g.read_text(encoding='utf-8').split('\n'); out=[]; removed=0
-          for idx_l,l in enumerate(gl):
-              if 'Bintang bawah 2 wajib ada komen' in l:
-                  removed+=1; gl[idx_l+1]='__REMOVE__'
-                  if out and 'rating' in out[-1] and '< 2' in out[-1]: out.pop()
-                  continue
-              out.append(l) if l!='__REMOVE__' else None
-          print('GS_REMOVED',removed)
-          g.write_text('\n'.join(out),encoding='utf-8')
-          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
-          h=re.sub(r'app\.js\?v=[^\"\' ]+','app.js?v=20261223-bintang11',h)
-          idx.write_text(h,encoding='utf-8')
+              if 'upload' in l.lower() and ('function' in l or 'case' in l or 'action' in l):
+                  print('HIT',i+1,l)
+          for i,l in enumerate(lines):
+              if 'function backendUpload' in l or 'function uploadFile' in l or 'function handleUpload' in l:
+                  for j in range(i,min(len(lines),i+90)): print(j+1,lines[j])
           PY
-      - run: node --check app.js && cp Code.gs /tmp/Code.js && node --check /tmp/Code.js && echo SYNTAX_OK
-      - run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add app.js Code.gs index.html
-          git diff --cached --quiet || git commit -m 'Bintang terus simpan; panel komen bawah 3 bintang; notifikasi 1 bintang'
-          git push
