@@ -3506,3 +3506,8 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 .toolbar-folder>button{box-sizing:border-box!important;min-height:48px!important;margin:0!important;padding:11px 18px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;border-radius:12px!important}
 @media (max-width:640px){.toolbar-folder{justify-content:stretch!important}.toolbar-folder>button{flex:1 1 140px!important;min-height:52px!important}}
 
+
+/* tetapan-profil19 */
+#btnTetapanProfil{min-height:36px}
+#identitiGambar{flex-shrink:0}
+@media(max-width:640px){#btnTetapanProfil{padding:8px 10px}#identitiGambar{width:30px!important;height:30px!important}}

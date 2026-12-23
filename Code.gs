@@ -3755,7 +3755,7 @@ const TINDAKAN_SEKOLAH = ["login", "signup", "getWeeks", "createWeek", "ciptaSem
   "getPublicChecklist", "getPublicMatrix", "saveStickyNote",
   "clearStickyNote", "getMyGroups", "getMyAiUrl", "setMyAiUrl",
   "getMarkahTetapan", "setMarkahTetapan", "resetMarkah",
-  "getTetapanSekolah", "simpanTetapanSekolah", "sahkanKodMaster", "kemasKiniNamaPenuh", "editNamaPengguna", "getAnalisisLaporan",
+  "getTetapanSekolah", "simpanTetapanSekolah", "sahkanKodMaster", "kemasKiniNamaPenuh","kemasKiniProfilSendiri","tukarEmelSendiri","getProfilSendiri", "editNamaPengguna", "getAnalisisLaporan",
   "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun",
   "tukarKodMaster"];
 const TINDAKAN_TULIS_SEKOLAH = ["signup", "createWeek", "ciptaSemuaFolderMinggu", "saveGroup",
@@ -3890,6 +3890,9 @@ function hantarTindakanSekolah_(action, data) {
     case "getAllGroups": return backendGetAllGroups();
     case "updateGroup": return backendUpdateGroup(data);
     case "deleteGroup": return backendDeleteGroup(data.groupName);
+    case "getProfilSendiri": return backendGetProfilSendiri(obj);
+    case "kemasKiniProfilSendiri": return backendKemasKiniProfilSendiri(obj);
+    case "tukarEmelSendiri": return backendTukarEmelSendiri(obj);
     case "getAllUsers": return backendGetAllUsers();
     case "resetUserPassword": return backendResetPassword(data.email || data.ic);
     case "changePassword": return backendChangePassword(data.email || data.ic, data.newPass);
@@ -4041,4 +4044,103 @@ function tetapkanSharingSelamat_(item, permission) {
   } catch (e) {
     try { item.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.EDIT); } catch (e2) {}
   }
+}
+
+// tetapan-profil19: profil sendiri (nama paparan, gambar, tukar emel)
+function profilBarisPengguna_(ss,email){
+  var sheet=ss.getSheetByName(SHEET_NAME_USER); if(!sheet)return null;
+  if(String(sheet.getRange(1,10).getValue()||"").trim()==="")sheet.getRange(1,10).setValue("GambarProfil");
+  var data=sheet.getDataRange().getValues(); var emel=String(email||"").trim().toLowerCase();
+  for(var i=1;i<data.length;i++){if(String(data[i][2]||"").trim().toLowerCase()===emel)return {sheet:sheet,data:data,row:i+1,nama:String(data[i][1]||""),email:emel,gambar:String(data[i][9]||"")};}
+  return null;
+}
+function backendGetProfilSendiri(obj){
+  var ss=getSS(); var p=profilBarisPengguna_(ss,obj&&obj.email);
+  if(!p)return {status:"error",message:"Rekod pengguna tidak dijumpai."};
+  return {status:"success",nama:p.nama,email:p.email,gambarProfil:p.gambar};
+}
+function sahkanSesiProfil_(obj){
+  var emel=String((obj&&obj.email)||"").trim().toLowerCase();
+  if(!emel||!sahkanTokenGoogle_(emel,obj&&obj.credential))return "";
+  return emel;
+}
+function backendKemasKiniProfilSendiri(obj){
+  var emel=sahkanSesiProfil_(obj);
+  if(!emel)return {status:"error",message:"Sesi Google telah tamat. Sila log keluar dan log masuk semula, kemudian cuba lagi."};
+  var ss=getSS(); var p=profilBarisPengguna_(ss,emel);
+  if(!p)return {status:"error",message:"Rekod pengguna tidak dijumpai."};
+  var nama=String((obj&&obj.nama)||"").trim().replace(/\s+/g," ");
+  if(nama.length<3||nama.length>60||/[\[\]<>]/.test(nama))return {status:"error",message:"Nama paparan mesti 3 hingga 60 aksara dan tidak mengandungi [ ] < >."};
+  for(var i=1;i<p.data.length;i++){
+    if(i+1!==p.row&&String(p.data[i][1]||"").trim().toLowerCase()===nama.toLowerCase())
+      return {status:"error",message:"Nama paparan itu sudah digunakan oleh guru lain. Sila guna nama yang berbeza."};
+  }
+  var gambar=p.gambar;
+  if(obj&&obj.buangGambar){gambar="";}
+  if(obj&&obj.gambarData){
+    var m=String(obj.gambarData).match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
+    if(!m)return {status:"error",message:"Gambar tidak sah. Pilih fail PNG, JPG atau WEBP."};
+    if(m[2].length*3/4>600*1024)return {status:"error",message:"Gambar terlalu besar selepas dikecilkan. Cuba gambar yang lebih kecil."};
+    var ext=m[1]==="jpeg"?"jpg":m[1];
+    var blob=Utilities.newBlob(Utilities.base64Decode(m[2]),"image/"+m[1],"profil-"+emel.replace(/[^a-z0-9]+/g,"-")+"-"+Date.now()+"."+ext);
+    var induk=DriveApp.getFolderById(dapatkanFolderId_());
+    var it=induk.getFoldersByName("Gambar Profil"); var folder=it.hasNext()?it.next():induk.createFolder("Gambar Profil");
+    var fail=folder.createFile(blob);
+    fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+    gambar="https://drive.google.com/thumbnail?id="+fail.getId()+"&sz=w256";
+  }
+  if((obj&&obj.buangGambar)||(obj&&obj.gambarData)){
+    var idLama=(String(p.gambar).match(/id=([A-Za-z0-9_-]+)/)||[])[1];
+    if(idLama){try{DriveApp.getFileById(idLama).setTrashed(true);}catch(e){}}
+  }
+  if(nama!==p.nama){
+    var rs=ss.getSheetByName(SHEET_NAME_RATINGS);
+    if(rs){
+      var rd=rs.getDataRange().getValues();
+      for(var r=1;r<rd.length;r++){
+        var ubah=false;
+        if(String(rd[r][3]||"")===p.nama){rd[r][3]=nama;ubah=true;
+          if(String(rd[r][5]||"").indexOf("["+p.nama+"]")===0){rd[r][5]="["+nama+"]"+String(rd[r][5]).substring(p.nama.length+2);
+            try{DriveApp.getFileById(String(rd[r][4])).setName(rd[r][5]);}catch(e2){}}
+        }
+        [10,13,15].forEach(function(c){if(String(rd[r][c]||"")===p.nama){rd[r][c]=nama;ubah=true;}});
+        if(ubah)rs.getRange(r+1,1,1,rd[r].length).setValues([rd[r]]);
+      }
+    }
+  }
+  p.sheet.getRange(p.row,2).setValue(nama);
+  p.sheet.getRange(p.row,10).setValue(gambar);
+  return {status:"success",nama:nama,email:emel,gambarProfil:gambar,message:"Profil berjaya dikemas kini."};
+}
+function backendTukarEmelSendiri(obj){
+  var lama=sahkanSesiProfil_(obj);
+  if(!lama)return {status:"error",message:"Sesi Google telah tamat. Sila log keluar dan log masuk semula, kemudian cuba lagi."};
+  var baharu=String((obj&&obj.emelBaharu)||"").trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(baharu))return {status:"error",message:"Emel baharu tidak sah."};
+  if(baharu===lama)return {status:"error",message:"Emel baharu sama dengan emel semasa."};
+  var ss=getSS(); var p=profilBarisPengguna_(ss,lama);
+  if(!p)return {status:"error",message:"Rekod pengguna tidak dijumpai."};
+  for(var i=1;i<p.data.length;i++){
+    if(String(p.data[i][2]||"").trim().toLowerCase()===baharu)
+      return {status:"error",message:"Emel baharu sudah digunakan oleh pengguna lain. Tukar emel ditolak."};
+  }
+  var gs2=ss.getSheetByName(SHEET_NAME_GROUPS);
+  if(gs2){var gd=gs2.getDataRange().getValues();
+    for(var g=1;g<gd.length;g++){
+      var senarai=pecahSenaraiEmel_(String(gd[g][1]||"")).sah.concat(pecahSenaraiEmel_(String(gd[g][3]||"")).sah);
+      if(senarai.indexOf(baharu)!==-1)return {status:"error",message:"Emel baharu sudah ada dalam senarai ahli/admin kumpulan. Tukar emel ditolak."};
+    }
+  }
+  var corak=new RegExp(lama.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi");
+  var helaian=ss.getSheets(); var selDiubah=0;
+  helaian.forEach(function(sh){
+    var julat=sh.getDataRange(); var nilai=julat.getValues(); var ada=false;
+    for(var r=0;r<nilai.length;r++)for(var c=0;c<nilai[r].length;c++){
+      var v=nilai[r][c];
+      if(typeof v==="string"&&v.indexOf("@")!==-1&&corak.test(v)){nilai[r][c]=v.replace(corak,baharu);ada=true;selDiubah++;}
+      corak.lastIndex=0;
+    }
+    if(ada)julat.setValues(nilai);
+  });
+  return {status:"success",emelLama:lama,emelBaharu:baharu,selDiubah:selDiubah,message:"Emel berjaya ditukar. Sila log masuk Google menggunakan emel baharu."};
 }

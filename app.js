@@ -6278,3 +6278,108 @@ if (window.MutationObserver && document.body)
 /* toolbar-folder17 */
 (function(){ function teks(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();} function susun(){ var ubah=document.getElementById('btnUbahKedudukanFolder'); if(!ubah) return; var btns=[].slice.call(document.querySelectorAll('button')); var jana=btns.find(function(b){return teks(b).indexOf('Jana RPH AI')>-1;}); var folder=btns.find(function(b){var t=teks(b); return t.indexOf('add')>-1 && t.indexOf('Folder')>-1;}); var bar=document.getElementById('toolbarFolder'); if(!bar){ bar=document.createElement('div'); bar.id='toolbarFolder'; bar.className='toolbar-folder'; ubah.parentNode.insertBefore(bar,ubah); } [jana,folder,ubah].forEach(function(b){ if(b && b.parentNode!==bar) bar.appendChild(b); }); } var t=null; new MutationObserver(function(){clearTimeout(t);t=setTimeout(susun,150);}).observe(document.documentElement,{childList:true,subtree:true}); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',susun); else susun(); })();
 /* toolbar-interval18 */ setInterval(function(){var u=document.getElementById('btnUbahKedudukanFolder'); if(!u)return; var bs=[].slice.call(document.querySelectorAll('button')); var j=bs.find(function(b){return b.textContent.indexOf('Jana RPH AI')>-1;}); var f=bs.find(function(b){return b.textContent.indexOf('add')>-1&&b.textContent.indexOf('Folder')>-1;}); var bar=document.getElementById('toolbarFolder'); if(!bar){bar=document.createElement('div');bar.id='toolbarFolder';bar.className='toolbar-folder';u.parentNode.insertBefore(bar,u);} [j,f,u].forEach(function(b){if(b&&b.parentNode!==bar)bar.appendChild(b);});},800);
+
+/* tetapan-profil19: buang Pass, Tetapan Profil cikgu */
+(function(){
+  var profilDimuatUntuk='';
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pengguna(){try{return (typeof user!=='undefined'&&user&&user.email)?user:null;}catch(e){return null;}}
+  function kemasHeader(){
+    var pass=document.getElementById('changePassBtn'); if(pass)pass.remove();
+    var u=pengguna(); var btn=document.getElementById('btnTetapanProfil');
+    var sesi=document.getElementById('identitiSesi');
+    var aktif=!!(u&&sesi&&!sesi.classList.contains('hidden'));
+    if(btn){btn.classList.toggle('hidden',!aktif);btn.classList.toggle('inline-flex',aktif);}
+    if(!u)return;
+    var img=document.getElementById('identitiGambar'); var ikon=document.getElementById('identitiIkon');
+    if(img&&ikon){ if(u.gambarProfil){img.src=u.gambarProfil;img.classList.remove('hidden');ikon.classList.add('hidden');}else{img.classList.add('hidden');ikon.classList.remove('hidden');} }
+    if(aktif&&profilDimuatUntuk!==u.email&&typeof runAPI==='function'){
+      profilDimuatUntuk=u.email;
+      runAPI('getProfilSendiri',{email:u.email}).then(function(r){
+        if(r&&r.status==='success'&&pengguna()&&pengguna().email===u.email){user.nama=r.nama||user.nama;user.gambarProfil=r.gambarProfil||'';simpanSesiProfil();kemasHeader();}
+      }).catch(function(){});
+    }
+  }
+  function simpanSesiProfil(){
+    try{var s=JSON.parse(localStorage.getItem('erph_session')||'null');if(s){var u=pengguna();if(u){s.nama=u.nama;s.gambarProfil=u.gambarProfil||'';s.email=u.email;localStorage.setItem('erph_session',JSON.stringify(s));}}}catch(e){}
+  }
+  window.bukaTetapanProfil=function(){
+    var u=pengguna(); if(!u){Swal.fire('Tetapan Profil','Sila log masuk dahulu.','info');return;}
+    var gambarBaharu=''; var buangGambar=false;
+    var html='<div style="text-align:left">'
+      +'<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">'
+      +(u.gambarProfil?'<img id="tpPreview" src="'+esc(u.gambarProfil)+'" style="width:72px;height:72px;border-radius:9999px;object-fit:cover;border:3px solid #99f6e4">':'<span id="tpPreviewIkon" class="material-icons" style="font-size:72px;color:#0f766e">account_circle</span><img id="tpPreview" class="hidden" style="width:72px;height:72px;border-radius:9999px;object-fit:cover;border:3px solid #99f6e4">')
+      +'<div><label style="font-weight:700;font-size:13px">Gambar profil</label><br><input id="tpGambar" type="file" accept="image/png,image/jpeg,image/webp" style="font-size:13px;max-width:230px"><div style="font-size:12px;color:#64748b;margin-top:4px">PNG, JPG atau WEBP, maksimum 2MB. Gambar akan dikecilkan automatik.</div>'
+      +(u.gambarProfil?'<button type="button" id="tpBuang" style="font-size:12px;color:#dc2626;font-weight:700;margin-top:4px">Buang gambar semasa</button>':'')
+      +'</div></div>'
+      +'<label style="font-weight:700;font-size:13px">Nama paparan</label>'
+      +'<input id="tpNama" class="swal2-input" style="margin:6px 0 14px;width:100%" maxlength="60" value="'+esc(u.nama||'')+'" placeholder="Nama paparan cikgu">'
+      +'<div style="border-top:1px solid #e2e8f0;padding-top:12px">'
+      +'<label style="font-weight:700;font-size:13px">Emel semasa</label>'
+      +'<div style="font-size:14px;margin:4px 0 10px;word-break:break-all">'+esc(u.email)+'</div>'
+      +'<label style="font-weight:700;font-size:13px">Emel baharu (jika mahu tukar)</label>'
+      +'<input id="tpEmel" type="email" class="swal2-input" style="margin:6px 0 8px;width:100%" placeholder="emel.baharu@contoh.com">'
+      +'<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:12.5px;color:#92400e">Jika tukar emel, rekod kumpulan, markah dan fail akan dipindahkan ke emel baharu. Selepas itu sesi ini akan tamat dan cikgu mesti log masuk Google menggunakan <b>emel baharu</b> tersebut.</div>'
+      +'</div></div>';
+    Swal.fire({title:'Tetapan Profil',html:html,showCancelButton:true,showDenyButton:true,confirmButtonText:'SIMPAN PROFIL',denyButtonText:'TUKAR EMEL',cancelButtonText:'Batal',confirmButtonColor:'#0f766e',denyButtonColor:'#b45309',width:520,
+      didOpen:function(){
+        var inp=document.getElementById('tpGambar');
+        inp.addEventListener('change',function(){
+          var f=inp.files&&inp.files[0]; if(!f)return;
+          if(['image/png','image/jpeg','image/webp'].indexOf(f.type)===-1){Swal.showValidationMessage('Jenis fail tidak dibenarkan. Pilih PNG, JPG atau WEBP.');inp.value='';return;}
+          if(f.size>2*1024*1024){Swal.showValidationMessage('Gambar terlalu besar. Maksimum 2MB.');inp.value='';return;}
+          var url=URL.createObjectURL(f); var im=new Image();
+          im.onload=function(){
+            var saiz=256; var cv=document.createElement('canvas'); cv.width=saiz; cv.height=saiz;
+            var ctx=cv.getContext('2d'); var skala=Math.max(saiz/im.width,saiz/im.height);
+            var w=im.width*skala,h=im.height*skala;
+            ctx.drawImage(im,(saiz-w)/2,(saiz-h)/2,w,h);
+            gambarBaharu=cv.toDataURL('image/jpeg',0.85); buangGambar=false;
+            var pv=document.getElementById('tpPreview'); pv.src=gambarBaharu; pv.classList.remove('hidden');
+            var ik=document.getElementById('tpPreviewIkon'); if(ik)ik.classList.add('hidden');
+            URL.revokeObjectURL(url);
+          };
+          im.onerror=function(){Swal.showValidationMessage('Gambar tidak dapat dibaca. Cuba gambar lain.');};
+          im.src=url;
+        });
+        var bb=document.getElementById('tpBuang');
+        if(bb)bb.addEventListener('click',function(){buangGambar=true;gambarBaharu='';var pv=document.getElementById('tpPreview');if(pv)pv.classList.add('hidden');bb.textContent='Gambar akan dibuang bila SIMPAN PROFIL ditekan';});
+      },
+      preConfirm:function(){
+        var nama=document.getElementById('tpNama').value.trim().replace(/\s+/g,' ');
+        if(nama.length<3){Swal.showValidationMessage('Nama paparan mesti sekurang-kurangnya 3 aksara.');return false;}
+        return {nama:nama};
+      },
+      preDeny:function(){
+        var emel=document.getElementById('tpEmel').value.trim().toLowerCase();
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)){Swal.showValidationMessage('Sila isi emel baharu yang sah untuk tukar emel.');return false;}
+        if(emel===String(u.email).toLowerCase()){Swal.showValidationMessage('Emel baharu sama dengan emel semasa.');return false;}
+        return {emel:emel};
+      }
+    }).then(function(hasil){
+      if(hasil.isConfirmed){
+        Swal.fire({title:'Menyimpan profil...',allowOutsideClick:false,didOpen:function(){Swal.showLoading();}});
+        runAPI('kemasKiniProfilSendiri',{email:u.email,credential:window.credentialGoogleSemasa||'',nama:hasil.value.nama,gambarData:gambarBaharu,buangGambar:buangGambar}).then(function(r){
+          if(r&&r.status==='success'){user.nama=r.nama;user.gambarProfil=r.gambarProfil||'';simpanSesiProfil();kemasHeader();Swal.fire('Profil disimpan','Nama dan gambar profil telah dikemas kini.','success').then(function(){if(typeof loadDashboard==='function')loadDashboard();});}
+          else Swal.fire('Gagal simpan profil',(r&&r.message)||'Sila cuba lagi.','error');
+        }).catch(function(e){Swal.fire('Gagal simpan profil',String(e&&e.message||e),'error');});
+      }else if(hasil.isDenied){
+        var emelBaharu=hasil.value.emel;
+        Swal.fire({title:'Sahkan tukar emel?',html:'Emel akan ditukar daripada <b>'+esc(u.email)+'</b> kepada <b>'+esc(emelBaharu)+'</b>.<br><br>Rekod kumpulan, markah dan fail kekal dipindahkan. Selepas ini sesi tamat dan cikgu mesti log masuk Google guna emel baharu.',icon:'warning',showCancelButton:true,confirmButtonText:'YA, TUKAR EMEL',cancelButtonText:'Batal',confirmButtonColor:'#b45309'}).then(function(sah){
+          if(!sah.isConfirmed)return;
+          Swal.fire({title:'Menukar emel...',allowOutsideClick:false,didOpen:function(){Swal.showLoading();}});
+          runAPI('tukarEmelSendiri',{email:u.email,emelBaharu:emelBaharu,credential:window.credentialGoogleSemasa||''}).then(function(r){
+            if(r&&r.status==='success'){
+              Swal.fire('Emel berjaya ditukar','Sila log masuk semula menggunakan emel baharu: '+emelBaharu,'success').then(function(){
+                try{localStorage.removeItem('erph_session');localStorage.removeItem('erph_last_session');}catch(e){}
+                if(typeof doLogout==='function')doLogout(); else location.reload();
+              });
+            }else Swal.fire('Gagal tukar emel',(r&&r.message)||'Sila cuba lagi.','error');
+          }).catch(function(e){Swal.fire('Gagal tukar emel',String(e&&e.message||e),'error');});
+        });
+      }
+    });
+  };
+  setInterval(kemasHeader,800);
+  document.addEventListener('DOMContentLoaded',kemasHeader);
+})();
