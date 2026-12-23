@@ -4061,7 +4061,7 @@ function backendGetProfilSendiri(data){
 }
 function sahkanSesiProfil_(obj){
   var emel=String((obj&&obj.email)||"").trim().toLowerCase();
-  if(!emel||!sahkanTokenGoogle_(emel,obj&&obj.credential))return "";
+  if(!emel||sahkanTokenGoogle_(emel,obj&&obj.credential))return "";
   return emel;
 }
 function backendKemasKiniProfilSendiri(data){
