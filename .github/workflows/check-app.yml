@@ -57,12 +57,12 @@ jobs:
           s=s.replace('SILA BUAT SEMULA (1★)','⚠ SILA SEMAK SEMULA RPH INI (1★)')
           p.write_text(s,encoding='utf-8')
           g=pathlib.Path('Code.gs'); gl=g.read_text(encoding='utf-8').split('\n'); out=[]; removed=0
-          for l in gl:
+          for idx_l,l in enumerate(gl):
               if 'Bintang bawah 2 wajib ada komen' in l:
-                  removed+=1
+                  removed+=1; gl[idx_l+1]='__REMOVE__'
                   if out and 'rating' in out[-1] and '< 2' in out[-1]: out.pop()
                   continue
-              out.append(l)
+              out.append(l) if l!='__REMOVE__' else None
           print('GS_REMOVED',removed)
           g.write_text('\n'.join(out),encoding='utf-8')
           idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
