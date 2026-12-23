@@ -1983,9 +1983,6 @@ function backendRateStar(data) {
      
      const komenSedia = rowToUpdate !== -1 ? String(raw[rowToUpdate - 1][7] || '').trim() : '';
      const komenBaharu = String(data.comment || '').trim();
-     if ((parseInt(data.rating) || 0) < 2 && !komenSedia && !komenBaharu) {
-       return { status: "error", message: "Bintang bawah 2 wajib ada komen supaya guru tahu apa yang salah dan perlu dibuat semula." };
-     }
      if(rowToUpdate !== -1) {
        sheet.getRange(rowToUpdate, 7).setValue(data.rating);
        if (komenBaharu) { sheet.getRange(rowToUpdate, 8).setValue(komenBaharu);

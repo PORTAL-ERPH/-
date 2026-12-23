@@ -2447,7 +2447,7 @@
                 let starHtml = "";
                 for(let i=1; i<=5; i++) { starHtml += i <= r ? "<span class='text-yellow-500'>★</span>" : "<span class='text-gray-200'>★</span>"; }
                 
-                let statusBadge = r >= 2 ? `<span class="bg-green-500 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">SUDAH DICERAP (${r}★)</span>` : (r === 1 ? `<span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">SILA BUAT SEMULA (1★)</span>` : `<span class="bg-yellow-400 text-yellow-900 text-[9px] px-2 py-0.5 rounded ml-2 shadow-sm font-bold">MENUNGGU DICERAP</span>`);
+                let statusBadge = r >= 2 ? `<span class="bg-green-500 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">SUDAH DICERAP (${r}★)</span>` : (r === 1 ? `<span class="bg-red-600 text-white text-[9px] px-2 py-0.5 rounded ml-2 font-bold">⚠ SILA SEMAK SEMULA RPH INI (1★)</span>` : `<span class="bg-yellow-400 text-yellow-900 text-[9px] px-2 py-0.5 rounded ml-2 shadow-sm font-bold">MENUNGGU DICERAP</span>`);
                 let cleanName = f.name.replace(`[${user.name}] `, '');
 
                 // VERIFIER TEXT
@@ -2642,35 +2642,39 @@
         }
 
         async function rateFile(fid, rating, tName, fName, komenSedia) {
-            const wk = document.getElementById('viewingWeek').innerText;
-            let komenWajib = '';
-            if (rating < 2 && !String(komenSedia || '').trim()) {
-                const { value: c } = await Swal.fire({ title: "Bintang Bawah 2 — Komen Wajib", icon: "warning",
-                    html: "Guru kena buat semula RPH ini.<br>Tulis komen supaya guru tahu <b>apa yang salah</b> dan <b>apa perlu dibetulkan</b>.",
-                    input: "textarea", inputPlaceholder: "Contoh: Objektif tidak ikut DSKP. Sila betulkan objektif dan aktiviti, kemudian hantar semula.",
-                    inputAttributes: { rows: 4, maxlength: 500 },
-                    confirmButtonText: "SIMPAN BINTANG + KOMEN", showCancelButton: true,
-                    inputValidator: v => !String(v || '').trim() ? 'Komen wajib diisi untuk bintang bawah 2.' : undefined });
-                if (!c) return;
-                komenWajib = c.trim();
-            }
-            // Bintang berubah serta-merta (optimistik) — tiada skrin menunggu,
-            // tiada muat semula dashboard penuh untuk setiap penilaian.
-            const bintang = Array.from(document.querySelectorAll('.star-icon'))
-                .filter(el => (el.getAttribute('onclick') || '').includes("'" + fid + "'"));
-            bintang.forEach((el, i) => {
-                el.classList.toggle('text-yellow-500', i < rating);
-                el.classList.toggle('text-gray-300', i >= rating);
-            });
-            const res = await runAPI('rateStar', { fileId: fid, rating: rating, comment: komenWajib, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName, adminName: user.name });
-            if (res && res.status === "success") {
-                if (komenWajib || rating < 2) fetchAdminDashboard(wk);
-                clearTimeout(window.__segarMingguTimer);
-                window.__segarMingguTimer = setTimeout(() => doAction('getWeeksAdmin'), 1500);
-            } else {
-                fetchAdminDashboard(wk);
+    const wk = document.getElementById('viewingWeek').innerText;
+    const bintang = Array.from(document.querySelectorAll('.star-icon'))
+        .filter(el => (el.getAttribute('onclick') || '').includes("'" + fid + "'"));
+    bintang.forEach((el, i) => {
+        el.classList.toggle('text-yellow-500', i < rating);
+        el.classList.toggle('text-gray-300', i >= rating);
+    });
+    let res = null;
+    try {
+        res = await runAPI('rateStar', { fileId: fid, rating: rating, comment: String(komenSedia || ''), commentBy: user.name, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
+    } catch (e) { res = null; }
+    if (!res || res.status !== 'success') {
+        await Swal.fire({ icon: 'error', title: 'Bintang gagal disimpan', text: (res && (res.message || res.mesej)) || 'Ralat rangkaian. Bintang asal dipulihkan, sila cuba semula.', confirmButtonColor: '#e11d48' });
+        fetchAdminDashboard(wk);
+        return;
+    }
+    clearTimeout(window.__segarMingguTimer);
+    window.__segarMingguTimer = setTimeout(() => doAction('getWeeksAdmin'), 1500);
+    if (rating < 3) {
+        const { value: c } = await Swal.fire({ title: rating < 2 ? '1 Bintang — Sila Tulis Sebab / Ulasan' : '2 Bintang — Sila Tulis Sebab / Ulasan',
+            html: 'Bintang <b>sudah disimpan</b> dan markah sudah dikemas kini.<br>Tulis sebab/ulasan supaya guru tahu apa yang perlu disemak semula. Komen ini pilihan — tekan Batal jika tidak mahu komen.',
+            input: 'textarea', inputPlaceholder: 'Contoh: Objektif tidak ikut DSKP. Sila semak semula RPH ini.', inputValue: String(komenSedia || ''),
+            inputAttributes: { rows: 4, maxlength: 500 },
+            confirmButtonText: 'SIMPAN KOMEN', showCancelButton: true, cancelButtonText: 'Batal (bintang kekal)' });
+        if (c && String(c).trim()) {
+            const rc = await runAPI('saveComment', { fileId: fid, comment: String(c).trim(), commentBy: user.name, group: user.activeGroup, week: wk, teacherName: tName, fileName: fName });
+            if (!rc || rc.status !== 'success') {
+                await Swal.fire({ icon: 'error', title: 'Komen gagal disimpan', text: 'Bintang anda tetap disimpan. Sila cuba simpan komen semula.', confirmButtonColor: '#e11d48' });
             }
         }
+        fetchAdminDashboard(wk);
+    }
+}
 
         async function commentFile(fid, oldComment, tName, fName) {
             const { value: c } = await Swal.fire({ title: "Ulasan Admin", icon: "question",
