@@ -6291,7 +6291,7 @@ if (window.MutationObserver && document.body)
     var aktif=!!(u&&sesi&&!sesi.classList.contains('hidden'));
     if(btn){btn.classList.toggle('hidden',!aktif);btn.classList.toggle('inline-flex',aktif);}
     if(!u)return;
-    var img=document.getElementById('identitiGambar'); var ikon=document.getElementById('identitiIkon');
+    var nm=document.getElementById('identitiNama'); if(nm&&u.nama)nm.textContent=u.nama; var img=document.getElementById('identitiGambar'); var ikon=document.getElementById('identitiIkon');
     if(img&&ikon){ if(u.gambarProfil){img.src=u.gambarProfil;img.classList.remove('hidden');ikon.classList.add('hidden');}else{img.classList.add('hidden');ikon.classList.remove('hidden');} }
     if(aktif&&profilDimuatUntuk!==u.email&&typeof runAPI==='function'){
       profilDimuatUntuk=u.email;
