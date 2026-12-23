@@ -1810,8 +1810,8 @@
                         text: "Pilih jenis folder di bawah.", _teksLama: "Taip nombor sahaja, integer positif tanpa had. Contoh taip 10, folder MINGGU 10 akan dicipta automatik.",
                         showCancelButton: true, confirmButtonText: 'CIPTA', cancelButtonText: 'BATAL',
                         preConfirm: () => { const jenis = document.querySelector('input[name="jenisFolder"]:checked').value; const nilai = document.getElementById('nilaiFolder').value.trim(); if (jenis === 'minggu' && !/^[1-9]\d*$/.test(nilai)) { Swal.showValidationMessage('Sila masukkan integer positif tanpa had (contoh: 45). Tolak kosong, 0, negatif dan perpuluhan.'); return false; } if (jenis === 'pelbagai' && (!nilai || nilai.length > 80 || /^MINGGU(\s|$)/i.test(nilai))) { Swal.showValidationMessage('Nama folder pelbagai tidak sah. Taip nama bebas (contoh: RPT). Nama tidak boleh kosong atau bermula dengan MINGGU.'); return false; } return { jenis: jenis, nilai: nilai }; }, didOpen: () => { const inp = document.getElementById('nilaiFolder'); document.querySelectorAll('input[name="jenisFolder"]').forEach(r => r.addEventListener('change', () => { const pelbagai = document.querySelector('input[name="jenisFolder"]:checked').value === 'pelbagai'; inp.type = pelbagai ? 'text' : 'number'; inp.placeholder = pelbagai ? 'Contoh: RPT' : 'Contoh: 45'; inp.focus(); })); inp.focus(); },
-                        inputValidator: (v) => ((typeof folderMinggu !== 'undefined' && !folderMinggu) ? (String(v || '').trim().length > 0 && String(v).trim().length <= 80 && !/^MINGGU(\s|$)/i.test(String(v).trim())) : namaMingguSah(v)) ? null
-                            : ((typeof folderMinggu!=='undefined'&&!folderMinggu)?"Tidak diterima. Taip nama bebas teks, contoh RPT 2027. Nama tidak boleh kosong atau bermula dengan MINGGU.":"Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja.")
+                        inputValidator: (v) => { const s = String(v || '').trim(); return s && s.length <= 80 && (namaMingguSah(s) || (/[A-Za-z]/.test(s) && !/^MINGGU(\s|$)/i.test(s))) ? null : 'Tidak diterima. Semak nama folder.'; }
+                            ,
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
@@ -4853,8 +4853,8 @@
                 inputValue: folderMinggu ? (String(weekName).match(/\d+/) || [''])[0] : weekName,
                 showCancelButton: true,
                 inputAttributes: { min: 1, step: 1, inputmode: 'numeric' },
-                inputValidator: (v) => ((typeof folderMinggu !== 'undefined' && !folderMinggu) ? (String(v || '').trim().length > 0 && String(v).trim().length <= 80 && !/^MINGGU(\s|$)/i.test(String(v).trim())) : namaMingguSah(v)) ? null
-                    : ((typeof folderMinggu!=='undefined'&&!folderMinggu)?"Tidak diterima. Taip nama bebas teks, contoh RPT 2027. Nama tidak boleh kosong atau bermula dengan MINGGU.":"Tidak diterima. Taip nombor minggu integer positif tanpa had sahaja.")
+                inputValidator: (v) => { const s = String(v || '').trim(); return s && s.length <= 80 && (namaMingguSah(s) || (/[A-Za-z]/.test(s) && !/^MINGGU(\s|$)/i.test(s))) ? null : 'Tidak diterima. Semak nama folder.'; }
+                    ,
             });
             if (!newName) return; const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
