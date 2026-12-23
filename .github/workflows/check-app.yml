@@ -1,16 +1,17 @@
 name: check-app
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -c "import pathlib; p=pathlib.Path('app.js'); s=p.read_text(encoding='utf-8'); s=s.replace(chr(0xfeff),'').replace(chr(0x200b),'').replace(chr(0x200c),'').replace(chr(0x200d),'').replace(chr(0xa0),' '); p.write_text(s,encoding='utf-8')"
       - run: node --check app.js
-
-
-
-
-
-
-
-
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add app.js
+          git diff --cached --quiet || git commit -m 'Buang aksara tersembunyi dalam app.js'
+          git push
