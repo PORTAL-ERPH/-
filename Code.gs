@@ -1708,6 +1708,10 @@ function backendUpload(obj) {
     
     const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment"]);
     const hasilAppend = denganKunci_(function() {
+    const rekodLama = rateSheet.getDataRange().getValues();
+    for (let i = rekodLama.length - 1; i >= 1; i--) {
+      if (rekodLama[i][1] === obj.group && rekodLama[i][2] === obj.week && rekodLama[i][3] === obj.userName) rateSheet.deleteRow(i + 1);
+    }
       rateSheet.appendRow([new Date(), obj.group, obj.week, obj.userName, newFile.getId(), newFileName, 0, ""]);
       return { status: "success" };
     });
