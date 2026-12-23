@@ -7,28 +7,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          python3 - <<'PY'
-          import pathlib, collections
-          p=pathlib.Path('app.js')
-          s=p.read_text(encoding='utf-8', errors='replace')
-          lines=s.split('\n')
-          for i in range(1714,1746):
-              print(i+1, repr(lines[i]))
-          c=collections.Counter(ch for ch in s if ord(ch)>127 or (ord(ch)<32 and ch not in '\n\t\r'))
-          for ch,n in c.most_common():
-              first=s[:s.index(ch)].count('\n')+1
-              print('CHAR', hex(ord(ch)), n, 'firstline', first)
-          for bad in ['\ufeff','\u200b','\u200c','\u200d','\u2060','\u00ad']:
-              s=s.replace(bad,'')
-          s=s.replace('\u00a0',' ')
-          s=''.join(ch for ch in s if not (ord(ch)<32 and ch not in '\n\t\r'))
-          p.write_text(s,encoding='utf-8')
-          PY
+      - run: npm init -y >/dev/null && npm i --no-save @babel/parser >/dev/null && node - <<'JS'
+          const fs=require('fs');
+          const parser=require('@babel/parser');
+          const s=fs.readFileSync('app.js','utf8');
+          const lines=s.split('\n');
+          try{
+            const r=parser.parse(s,{sourceType:'script',errorRecovery:true,allowReturnOutsideFunction:true});
+            console.log('ERRORS',JSON.stringify(r.errors.map(e=>({message:e.message,loc:e.loc,pos:e.pos})),null,2));
+            for(const e of r.errors.slice(0,5)){
+              const ln=e.loc?e.loc.line:1;
+              for(let i=Math.max(0,ln-35);i<Math.min(lines.length,ln+5);i++) console.log(i+1,JSON.stringify(lines[i]));
+            }
+          }catch(e){console.log('THROW',e.message,e.loc,e.pos);}
+          JS
       - run: node --check app.js
-      - run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add app.js
-          git diff --cached --quiet || git commit -m 'Buang aksara tersembunyi dalam app.js'
-          git push
