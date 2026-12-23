@@ -10,29 +10,33 @@ jobs:
       - run: |
           python3 - <<'PY'
           import pathlib, re
-          idx=pathlib.Path('index.html'); s=idx.read_text(encoding='utf-8')
-          s2=re.sub(r'(add</span>\s*)Minggu', r'\1Folder', s)
-          s2=s2.replace('+ Minggu','+ Folder').replace('>Minggu</button>','>Folder</button>')
-          s2=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-adminfolder12', s2)
-          print('index changed', s2!=s, 'Folder label', 'Folder' in s2)
-          idx.write_text(s2,encoding='utf-8')
-          app=pathlib.Path('app.js'); a=app.read_text(encoding='utf-8')
-          a=a.replace("email: (user && user.email) || ''", "email: ((user && (user.email || user.emel)) || '').trim().toLowerCase()")
-          a=a.replace('email: user.email', "email: ((user && (user.email || user.emel)) || '').trim().toLowerCase()")
-          if 'autoSimpanTagAdmin' not in a:
-              a += "\n/* autoSimpanTagAdmin: tagging admin in edit form saves immediately */\n(function(){ var asal=window.tambahEmelPilihan; if(typeof asal==='function'){ window.tambahEmelPilihan=function(jenis){ var r=asal.apply(this,arguments); if(String(jenis).toLowerCase().indexOf('admin')>-1){ setTimeout(function(){ var btns=document.querySelectorAll('button'); for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').toUpperCase().indexOf('SIMPAN PERUBAHAN')>-1){ btns[i].click(); break; } } },350); } return r; }; } })();\n"
-          app.write_text(a,encoding='utf-8')
-          gs=pathlib.Path('Code.gs'); g=gs.read_text(encoding='utf-8')
-          g=re.sub(r"\.split\(/\[,;[^/]*/\)", r".split(/[\\s,;]+/)", g)
-          g=g.replace("String(row[1] || '').trim() === String(groupName || '').trim()", "String(row[1] || '').trim().toLowerCase() === String(groupName || '').trim().toLowerCase()")
-          g=g.replace("String(row[0] || '').trim() === String(kodSekolah || '').trim()", "String(row[0] || '').trim().toUpperCase() === String(kodSekolah || '').trim().toUpperCase()")
-          gs.write_text(g,encoding='utf-8')
-          print('patch done')
+          css = '''
+          /* panel-admin-kemas13 */
+          .kad-laporan-ketua{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:14px auto 18px!important;padding:20px!important;border:1.5px solid #99f6e4!important;border-radius:16px!important;background:#fff!important;box-shadow:0 10px 28px rgba(15,118,110,.12)!important;overflow:hidden}
+          .teks-laporan-ketua{margin:0 0 16px!important;text-align:left!important}
+          .teks-laporan-ketua strong{display:block;font-size:17px!important;line-height:1.35!important;color:#0f172a!important;margin:0 0 6px!important}
+          .teks-laporan-ketua small{display:block;font-size:13.5px!important;line-height:1.55!important;color:#334155!important}
+          .grid-laporan-ketua{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;box-sizing:border-box!important}
+          .grid-laporan-ketua label{display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0!important;margin:0!important;font-size:12px!important;font-weight:800!important;letter-spacing:.04em!important;color:#0f766e!important;text-align:left!important}
+          .grid-laporan-ketua input{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:52px!important;margin:0!important;padding:12px 14px!important;border:1.5px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important;color:#0f172a!important;font-size:16px!important;line-height:1.3!important;text-indent:0!important}
+          .grid-laporan-ketua input::placeholder{color:#64748b!important;opacity:1!important}
+          .baris-butang-laporan{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;margin-top:16px!important;width:100%!important;box-sizing:border-box!important}
+          .baris-butang-laporan .butang-laporan{box-sizing:border-box!important;width:100%!important;min-height:54px!important;margin:0!important;padding:12px 16px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;border-radius:12px!important;font-size:14px!important;line-height:1.35!important}
+          button[onclick*="QR"],button[onclick*="Qr"],button[onclick*="qr"]{box-sizing:border-box!important;min-height:52px!important;padding:12px 20px!important;margin:0 0 14px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important}
+          @media (max-width:640px){.kad-laporan-ketua{padding:16px!important;margin:12px auto 16px!important;border-radius:14px!important}.grid-laporan-ketua{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.baris-butang-laporan{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.baris-butang-laporan .butang-laporan{min-height:56px!important;width:100%!important}button[onclick*="QR"],button[onclick*="Qr"],button[onclick*="qr"]{width:100%!important;min-height:54px!important}}
+          '''
+          p=pathlib.Path('style.css'); s=p.read_text(encoding='utf-8')
+          if 'panel-admin-kemas13' not in s:
+              p.write_text(s.rstrip()+'\n'+css+'\n',encoding='utf-8')
+          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
+          h=re.sub(r'style\.css(\?v=[^"\' ]*)?', 'style.css?v=20261223-panelkemas13', h)
+          idx.write_text(h,encoding='utf-8')
+          print('layout patch done')
           PY
           node --check app.js
           git config user.name github-actions
           git config user.email actions@github.com
-          git add index.html app.js Code.gs
+          git add style.css index.html
           git diff --cached --stat
-          git diff --cached --quiet || git commit -m "Admin kumpulan boleh cipta folder dan butang + Folder"
+          git diff --cached --quiet || git commit -m "Kemaskan panel admin QR dan analisis laporan"
           git push
