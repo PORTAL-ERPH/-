@@ -6281,7 +6281,7 @@ if (window.MutationObserver && document.body)
 
 /* tetapan-profil19: buang Pass, Tetapan Profil cikgu */
 (function(){
-  var profilDimuatUntuk='';
+  var profilDimuatUntuk=''; try{var credSimpan=sessionStorage.getItem('erph_credential'); if(credSimpan&&!window.credentialGoogleSemasa)window.credentialGoogleSemasa=credSimpan; var asalHandle=window.handleCredentialResponse; if(typeof asalHandle==='function'&&!asalHandle.__profil){var balut=function(resp){try{if(resp&&resp.credential){window.credentialGoogleSemasa=resp.credential;sessionStorage.setItem('erph_credential',resp.credential);}}catch(e){} return asalHandle.apply(this,arguments);}; balut.__profil=true; window.handleCredentialResponse=balut;}}catch(e){}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function pengguna(){try{return (typeof user!=='undefined'&&user&&user.email)?user:null;}catch(e){return null;}}
   function kemasHeader(){
