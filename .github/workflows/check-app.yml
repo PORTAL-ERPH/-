@@ -1,5 +1,7 @@
 name: check-app
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -7,12 +9,51 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import pathlib
-          lines=pathlib.Path('Code.gs').read_text(encoding='utf-8').split('\n')
-          seen=set()
-          for i,l in enumerate(lines):
-              if 'rateStar' in l or 'saveComment' in l:
-                  print('HIT',i+1,l)
-                  for j in range(i,min(len(lines),i+70)):
-                      if j not in seen: print(j+1,lines[j]); seen.add(j)
+          import pathlib, re, sys
+          # --- backend context ---
+          gl=pathlib.Path('Code.gs').read_text(encoding='utf-8').split('\n')
+          for i,l in enumerate(gl):
+              if 'Bintang bawah 2' in l:
+                  for j in range(max(0,i-25),min(len(gl),i+35)): print('GS',j+1,gl[j])
+          # --- frontend patch ---
+          p=pathlib.Path('app.js'); s=p.read_text(encoding='utf-8')
+          s2,n=re.subn(r"let komenWajib = '';.*?const bintangAsal", "let komenWajib = String(komenSedia || '');\n    const bintangAsal", s, count=1, flags=re.S)
+          print('FE_MANDATORY_REMOVED',n); s=s2
+          s=s.replace('comment: komenWajib ? komenWajib : undefined','comment: komenWajib')
+          old_else="""} else {
+          fetchAdminDashboard();
+          }"""
+          new_else="""} else {
+          await Swal.fire({ icon: 'error', title: 'Bintang gagal disimpan', text: (res && (res.message || res.mesej)) || 'Sila cuba semula.', confirmButtonColor: '#e11d48' });
+          fetchAdminDashboard();
+          }"""
+          print('FE_ELSE', old_else in s); s=s.replace(old_else,new_else,1)
+          old_catch="""} catch(e) { fetchAdminDashboard(); }"""
+          new_catch="""} catch(e) { await Swal.fire({ icon: 'error', title: 'Bintang gagal disimpan', text: 'Ralat rangkaian. Bintang asal dipulihkan, sila cuba semula.', confirmButtonColor: '#e11d48' }); fetchAdminDashboard(); }"""
+          print('FE_CATCH', old_catch in s); s=s.replace(old_catch,new_catch,1)
+          if n<1: sys.exit(1)
+          p.write_text(s,encoding='utf-8')
+          # --- backend patch: remove mandatory-comment rejection ---
+          g=pathlib.Path('Code.gs'); gs=g.read_text(encoding='utf-8')
+          lines=gs.split('\n'); out=[]; removed=0
+          for l in lines:
+              if 'Bintang bawah 2 wajib ada komen' in l:
+                  removed+=1; continue
+              out.append(l)
+          print('GS_REMOVED',removed)
+          # remove a now-empty if block line directly before removed line if present
+          gs='\n'.join(out)
+          gs=re.sub(r"if\s*\([^)]*rating[^)]*<\s*2[^)]*\)\s*\{\s*\}",'',gs)
+          gs=re.sub(r"if\s*\([^)]*bintang[^)]*<\s*2[^)]*\)\s*\{\s*\}",'',gs,flags=re.I)
+          g.write_text(gs,encoding='utf-8')
+          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
+          h=re.sub(r'app\.js\?v=[^\"\' ]+','app.js?v=20261223-bintang11',h)
+          idx.write_text(h,encoding='utf-8')
           PY
+      - run: node --check app.js && cp Code.gs /tmp/Code.js && node --check /tmp/Code.js && echo SYNTAX_OK
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add app.js Code.gs index.html
+          git diff --cached --quiet || git commit -m 'Bintang terus simpan tanpa komen wajib, ralat jelas jika gagal'
+          git push
