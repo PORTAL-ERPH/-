@@ -767,7 +767,7 @@
                     Swal.fire('Akses Diperlukan', 'Laporan ini hanya untuk ketua kumpulan.', 'warning');
                     return;
                 }
-                payload = { email: user.email, group: user.activeGroup,
+                payload = { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), group: user.activeGroup,
                     mingguMula: (document.getElementById('laporanMulaKetua') || {}).value || 1,
                     mingguAkhir: (document.getElementById('laporanAkhirKetua') || {}).value || '' };
             }
@@ -1815,21 +1815,21 @@
                     });
                     if(!n) return;
                     showLoading(true, "MENCIPTA FOLDER...");
-                    const res = await runAPI('createWeek', { weekName: n.jenis === 'pelbagai' ? n.nilai : normalNamaMinggu(n.nilai), group: user.activeGroup, email: user.email, jenisFolder: n.jenis, masterCode: window.masterCodeSession || '' });
+                    const res = await runAPI('createWeek', { weekName: n.jenis === 'pelbagai' ? n.nilai : normalNamaMinggu(n.nilai), group: user.activeGroup, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), jenisFolder: n.jenis, masterCode: window.masterCodeSession || '' });
                     showLoading(false); 
                     if(res) { Swal.fire("Info", res.message, res.status === 'success' ? "success" : "info"); if(res.status === 'success') doAction('getWeeksAdmin'); }
                 }
             } catch (error) { showLoading(false); }
         }
 
-        function allowDrop(ev) { ev.preventDefault(); } async function simpanSusunanFolder(order) { try { const res = await runAPI('reorderWeeks', { group: user.activeGroup, order: order, email: user.email, masterCode: window.masterCodeSession || '' }); if (res && res.status === 'success') { Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Susunan folder disimpan', showConfirmButton: false, timer: 1800 }); } else { Swal.fire('Ralat', (res && res.message) || 'Susunan tidak dapat disimpan.', 'error'); } } catch (e) { Swal.fire('Ralat', 'Susunan tidak dapat disimpan. Sila cuba lagi.', 'error'); } } function pasangSeretSentuh(btn) { btn.style.position = 'relative'; const pemegang = document.createElement('span'); pemegang.textContent = '⠿'; pemegang.title = 'Seret untuk susun'; pemegang.setAttribute('aria-label', 'Seret untuk susun folder'); pemegang.style.cssText = 'position:absolute;top:4px;right:8px;font-size:20px;line-height:1;cursor:grab;touch-action:none;padding:6px;z-index:2'; btn.appendChild(pemegang); let aktif = false, berubah = false, asal = ''; pemegang.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); aktif = true; berubah = false; asal = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week).join('|'); pemegang.setPointerCapture(e.pointerId); btn.classList.add('opacity-50'); }); pemegang.addEventListener('pointermove', e => { if (!aktif) return; e.preventDefault(); const sasaran = document.elementFromPoint(e.clientX, e.clientY); const kad = sasaran && sasaran.closest ? sasaran.closest('[data-week]') : null; if (!kad || kad === btn || kad.parentElement !== btn.parentElement) return; const senarai = Array.from(btn.parentElement.querySelectorAll('[data-week]')); if (senarai.indexOf(btn) < senarai.indexOf(kad)) kad.after(btn); else kad.before(btn); berubah = true; }); const tamat = e => { if (!aktif) return; aktif = false; btn.classList.remove('opacity-50'); const kini = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week); if (berubah && kini.join('|') !== asal) simpanSusunanFolder(kini); }; pemegang.addEventListener('pointerup', tamat); pemegang.addEventListener('pointercancel', tamat); pemegang.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); let pemasa = null; btn.addEventListener('pointerdown', e => { if (e.target === pemegang) return; pemasa = setTimeout(() => showAdminWeekOptions(btn.dataset.week), 650); }); ['pointerup','pointercancel','pointermove'].forEach(nama => btn.addEventListener(nama, () => { if (pemasa) clearTimeout(pemasa); })); } // --- DRAG AND DROP FUNCTIONS ---
+        function allowDrop(ev) { ev.preventDefault(); } async function simpanSusunanFolder(order) { try { const res = await runAPI('reorderWeeks', { group: user.activeGroup, order: order, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), masterCode: window.masterCodeSession || '' }); if (res && res.status === 'success') { Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Susunan folder disimpan', showConfirmButton: false, timer: 1800 }); } else { Swal.fire('Ralat', (res && res.message) || 'Susunan tidak dapat disimpan.', 'error'); } } catch (e) { Swal.fire('Ralat', 'Susunan tidak dapat disimpan. Sila cuba lagi.', 'error'); } } function pasangSeretSentuh(btn) { btn.style.position = 'relative'; const pemegang = document.createElement('span'); pemegang.textContent = '⠿'; pemegang.title = 'Seret untuk susun'; pemegang.setAttribute('aria-label', 'Seret untuk susun folder'); pemegang.style.cssText = 'position:absolute;top:4px;right:8px;font-size:20px;line-height:1;cursor:grab;touch-action:none;padding:6px;z-index:2'; btn.appendChild(pemegang); let aktif = false, berubah = false, asal = ''; pemegang.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); aktif = true; berubah = false; asal = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week).join('|'); pemegang.setPointerCapture(e.pointerId); btn.classList.add('opacity-50'); }); pemegang.addEventListener('pointermove', e => { if (!aktif) return; e.preventDefault(); const sasaran = document.elementFromPoint(e.clientX, e.clientY); const kad = sasaran && sasaran.closest ? sasaran.closest('[data-week]') : null; if (!kad || kad === btn || kad.parentElement !== btn.parentElement) return; const senarai = Array.from(btn.parentElement.querySelectorAll('[data-week]')); if (senarai.indexOf(btn) < senarai.indexOf(kad)) kad.after(btn); else kad.before(btn); berubah = true; }); const tamat = e => { if (!aktif) return; aktif = false; btn.classList.remove('opacity-50'); const kini = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week); if (berubah && kini.join('|') !== asal) simpanSusunanFolder(kini); }; pemegang.addEventListener('pointerup', tamat); pemegang.addEventListener('pointercancel', tamat); pemegang.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); let pemasa = null; btn.addEventListener('pointerdown', e => { if (e.target === pemegang) return; pemasa = setTimeout(() => showAdminWeekOptions(btn.dataset.week), 650); }); ['pointerup','pointercancel','pointermove'].forEach(nama => btn.addEventListener(nama, () => { if (pemasa) clearTimeout(pemasa); })); } // --- DRAG AND DROP FUNCTIONS ---
         function drag(ev) {
             draggedItem = ev.target;
             ev.dataTransfer.effectAllowed = 'move';
             ev.target.classList.add('dragging');
         }
 
-        function allowDrop(ev) { ev.preventDefault(); } async function simpanSusunanFolder(order) { try { const res = await runAPI('reorderWeeks', { group: user.activeGroup, order: order, email: user.email, masterCode: window.masterCodeSession || '' }); if (res && res.status === 'success') { Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Susunan folder disimpan', showConfirmButton: false, timer: 1800 }); } else { Swal.fire('Ralat', (res && res.message) || 'Susunan tidak dapat disimpan.', 'error'); } } catch (e) { Swal.fire('Ralat', 'Susunan tidak dapat disimpan. Sila cuba lagi.', 'error'); } } function pasangSeretSentuh(btn) { btn.style.position = 'relative'; const pemegang = document.createElement('span'); pemegang.textContent = '='; pemegang.title = 'Seret untuk susun'; pemegang.setAttribute('aria-label', 'Seret untuk susun folder'); pemegang.style.cssText = 'position:absolute;top:4px;right:8px;font-size:20px;line-height:1;cursor:grab;touch-action:none;padding:6px;z-index:2'; btn.appendChild(pemegang); let aktif = false, berubah = false, asal = ''; pemegang.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); aktif = true; berubah = false; asal = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week).join('|'); pemegang.setPointerCapture(e.pointerId); btn.classList.add('opacity-50'); }); pemegang.addEventListener('pointermove', e => { if (!aktif) return; e.preventDefault(); const sasaran = document.elementFromPoint(e.clientX, e.clientY); const kad = sasaran && sasaran.closest ? sasaran.closest('[data-week]') : null; if (!kad || kad === btn || kad.parentElement !== btn.parentElement) return; const senarai = Array.from(btn.parentElement.querySelectorAll('[data-week]')); if (senarai.indexOf(btn) < senarai.indexOf(kad)) kad.after(btn); else kad.before(btn); berubah = true; }); const tamat = () => { if (!aktif) return; aktif = false; btn.classList.remove('opacity-50'); const kini = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week); if (berubah && kini.join('|') !== asal) simpanSusunanFolder(kini); }; pemegang.addEventListener('pointerup', tamat); pemegang.addEventListener('pointercancel', tamat); pemegang.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); let pemasa = null; btn.addEventListener('pointerdown', e => { if (e.target === pemegang) return; pemasa = setTimeout(() => showAdminWeekOptions(btn.dataset.week), 650); }); ['pointerup','pointercancel','pointermove'].forEach(nama => btn.addEventListener(nama, () => { if (pemasa) clearTimeout(pemasa); })); } function allowDrop(ev) {
+        function allowDrop(ev) { ev.preventDefault(); } async function simpanSusunanFolder(order) { try { const res = await runAPI('reorderWeeks', { group: user.activeGroup, order: order, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), masterCode: window.masterCodeSession || '' }); if (res && res.status === 'success') { Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Susunan folder disimpan', showConfirmButton: false, timer: 1800 }); } else { Swal.fire('Ralat', (res && res.message) || 'Susunan tidak dapat disimpan.', 'error'); } } catch (e) { Swal.fire('Ralat', 'Susunan tidak dapat disimpan. Sila cuba lagi.', 'error'); } } function pasangSeretSentuh(btn) { btn.style.position = 'relative'; const pemegang = document.createElement('span'); pemegang.textContent = '='; pemegang.title = 'Seret untuk susun'; pemegang.setAttribute('aria-label', 'Seret untuk susun folder'); pemegang.style.cssText = 'position:absolute;top:4px;right:8px;font-size:20px;line-height:1;cursor:grab;touch-action:none;padding:6px;z-index:2'; btn.appendChild(pemegang); let aktif = false, berubah = false, asal = ''; pemegang.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); aktif = true; berubah = false; asal = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week).join('|'); pemegang.setPointerCapture(e.pointerId); btn.classList.add('opacity-50'); }); pemegang.addEventListener('pointermove', e => { if (!aktif) return; e.preventDefault(); const sasaran = document.elementFromPoint(e.clientX, e.clientY); const kad = sasaran && sasaran.closest ? sasaran.closest('[data-week]') : null; if (!kad || kad === btn || kad.parentElement !== btn.parentElement) return; const senarai = Array.from(btn.parentElement.querySelectorAll('[data-week]')); if (senarai.indexOf(btn) < senarai.indexOf(kad)) kad.after(btn); else kad.before(btn); berubah = true; }); const tamat = () => { if (!aktif) return; aktif = false; btn.classList.remove('opacity-50'); const kini = Array.from(btn.parentElement.querySelectorAll('[data-week]')).map(el => el.dataset.week); if (berubah && kini.join('|') !== asal) simpanSusunanFolder(kini); }; pemegang.addEventListener('pointerup', tamat); pemegang.addEventListener('pointercancel', tamat); pemegang.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }); let pemasa = null; btn.addEventListener('pointerdown', e => { if (e.target === pemegang) return; pemasa = setTimeout(() => showAdminWeekOptions(btn.dataset.week), 650); }); ['pointerup','pointercancel','pointermove'].forEach(nama => btn.addEventListener(nama, () => { if (pemasa) clearTimeout(pemasa); })); } function allowDrop(ev) {
             ev.preventDefault();
         }
 
@@ -1936,7 +1936,7 @@
 
         async function semakSemulaKumpulan() {
             showLoading(true, "MENYEMAK KUMPULAN...");
-            const res = await runAPI('getMyGroups', { email: user.email });
+            const res = await runAPI('getMyGroups', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase() });
             showLoading(false);
             if (res && res.status === 'success') {
                 user.name = res.name || user.name;
@@ -2000,11 +2000,11 @@
             } catch (e) {}
             paparStatusLinkAI();
             if (!user.email) return;
-            const res = await runAPI('getMyAiUrl', { email: user.email });
+            const res = await runAPI('getMyAiUrl', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase() });
             if (res && res.status === 'success') {
                 // Jika pelayan belum ada link tetapi peranti ada, hantar ke akaun.
                 if (!res.aiUrl && linkAISendiri) {
-                    runAPI('setMyAiUrl', { email: user.email, aiUrl: linkAISendiri });
+                    runAPI('setMyAiUrl', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), aiUrl: linkAISendiri });
                     paparStatusLinkAI();
                     return;
                 }
@@ -2032,7 +2032,7 @@
             });
             if (!url) return;
             const bersih = url.trim();
-            const res = await runAPI('setMyAiUrl', { email: user.email, aiUrl: bersih });
+            const res = await runAPI('setMyAiUrl', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), aiUrl: bersih });
             if (res && res.status === 'success') {
                 linkAISendiri = bersih;
                 try { localStorage.setItem('erph_link_ai_' + user.email, bersih); } catch (e) {}
@@ -2056,7 +2056,7 @@
                 confirmButtonColor: '#DC2626'
             });
             if (!sah.isConfirmed) return;
-            const res = await runAPI('setMyAiUrl', { email: user.email, aiUrl: '' });
+            const res = await runAPI('setMyAiUrl', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), aiUrl: '' });
             if ((res && res.status === 'success') ||
                 (res && String(res.message || '').includes('tidak dikenali'))) {
                 linkAISendiri = '';
@@ -2254,7 +2254,7 @@
                         week: wk, 
                         group: user.activeGroup,
                         userName: user.name,
-                        email: user.email || '',
+                        email: ((user && (user.email || user.emel)) || '').trim().toLowerCase() || '',
                         kodSekolah: KOD_SEKOLAH_URL
                     };
                     
@@ -2870,7 +2870,7 @@
             const { value: newP } = await Swal.fire({ title: "Masukkan Kata Laluan Baharu:", input: "password", showCancelButton: true });
             if(!newP) return;
             showLoading(true, "MENUKAR KATA LALUAN...");
-            const res = await runAPI('changePassword', { email: user.email, newPass: newP });
+            const res = await runAPI('changePassword', { email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), newPass: newP });
             showLoading(false);
             if(res && res.status === 'success') { await Swal.fire("Berjaya", "Kata laluan berjaya ditukar! Sila log masuk semula.", "success"); doLogout(); }
             else { Swal.fire("Gagal", "Gagal menukar kata laluan.", "error"); }
@@ -2947,7 +2947,7 @@
             });
             if (!sah.isConfirmed) return;
             showLoading(true, 'MENCIPTA FOLDER MINGGU...');
-            const res = await runAPI('ciptaSemuaFolderMinggu', { group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
+            const res = await runAPI('ciptaSemuaFolderMinggu', { group: user.activeGroup, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), masterCode: window.masterCodeSession || '' });
             showLoading(false);
             if (res && res.status === 'success') {
                 Swal.fire('Berjaya', res.message, 'success');
@@ -4861,7 +4861,7 @@
             });
             if (!newName) return; const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
-                const res = await runAPI('renameWeek', { oldName: weekName, newName: namaBaharu, group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
+                const res = await runAPI('renameWeek', { oldName: weekName, newName: namaBaharu, group: user.activeGroup, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), masterCode: window.masterCodeSession || '' });
                 showLoading(false);
                 if(res && res.status==='success') {
                      Swal.fire("Berjaya", res.message, "success");
@@ -4883,7 +4883,7 @@
             });
             if(r.isConfirmed) {
                 showLoading(true, "MEMADAM FOLDER...");
-                const res = await runAPI('deleteWeek', { weekName: weekName, group: user.activeGroup, email: user.email, masterCode: window.masterCodeSession || '' });
+                const res = await runAPI('deleteWeek', { weekName: weekName, group: user.activeGroup, email: ((user && (user.email || user.emel)) || '').trim().toLowerCase(), masterCode: window.masterCodeSession || '' });
                 showLoading(false);
                 if(res && res.status==='success') {
                      Swal.fire("Berjaya", res.message, "success");
@@ -6246,3 +6246,6 @@ if (window.MutationObserver && document.body)
     { childList: true, subtree: true });
 })();
 
+
+/* autoSimpanTagAdmin: tagging admin in edit form saves immediately */
+(function(){ var asal=window.tambahEmelPilihan; if(typeof asal==='function'){ window.tambahEmelPilihan=function(jenis){ var r=asal.apply(this,arguments); if(String(jenis).toLowerCase().indexOf('admin')>-1){ setTimeout(function(){ var btns=document.querySelectorAll('button'); for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').toUpperCase().indexOf('SIMPAN PERUBAHAN')>-1){ btns[i].click(); break; } } },350); } return r; }; } })();

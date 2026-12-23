@@ -1507,7 +1507,7 @@ function getSheetSafe(name, headers) {
 function emelSah_(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "").trim().toLowerCase()); }
 function pecahSenaraiEmel_(str) {
   const sah = [], tidakSah = [], nampak = {};
-  String(str || "").split(/[,;\n]+/).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => {
+  String(str || "").split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(e => {
     if (emelSah_(e)) { if (!nampak[e]) { nampak[e] = 1; sah.push(e); } }
     else tidakSah.push(e);
   });
