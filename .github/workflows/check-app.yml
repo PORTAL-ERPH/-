@@ -7,18 +7,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm init -y >/dev/null && npm i --no-save @babel/parser >/dev/null && node - <<'JS'
-          const fs=require('fs');
-          const parser=require('@babel/parser');
-          const s=fs.readFileSync('app.js','utf8');
-          const lines=s.split('\n');
-          try{
-            const r=parser.parse(s,{sourceType:'script',errorRecovery:true,allowReturnOutsideFunction:true});
-            console.log('ERRORS',JSON.stringify(r.errors.map(e=>({message:e.message,loc:e.loc,pos:e.pos})),null,2));
-            for(const e of r.errors.slice(0,5)){
-              const ln=e.loc?e.loc.line:1;
-              for(let i=Math.max(0,ln-35);i<Math.min(lines.length,ln+5);i++) console.log(i+1,JSON.stringify(lines[i]));
-            }
-          }catch(e){console.log('THROW',e.message,e.loc,e.pos);}
-          JS
-      - run: node --check app.js
+      - run: node --check app-portal-erph-fix.js && echo BASE_OK
+      - run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          src=pathlib.Path('app-portal-erph-fix.js').read_text(encoding='utf-8')
+          lines=src.split('\n')
+          out=[]; replaced=0
+          for line in lines:
+              if 'layoutClass' in line and 'MAKLUMAT UTAMA' in line:
+                  print('ORIG', repr(line))
+                  m=re.search(r"([A-Za-z_$][\w$]*)(?:\.toUpperCase\(\))?\s*===?\s*['\"]MAKLUMAT UTAMA", line)
+                  if not m:
+                      print('NO_VAR'); sys.exit(1)
+                  v=m.group(1); indent=line[:len(line)-len(line.lstrip())]
+                  newline=indent+"let layoutClass = !(String("+v+").trim().toUpperCase().indexOf('MINGGU ')===0 && !isNaN(Number(String("+v+").trim().slice(7)))) ? 'col-span-2 justify-self-center w-full folder-pelbagai' : '';"
+                  print('NEW', newline); out.append(newline); replaced+=1
+              else:
+                  out.append(line)
+          print('REPLACED', replaced)
+          if replaced<1: sys.exit(1)
+          s='\n'.join(out)
+          print('POPUP_ID_COUNT', s.count('popupLoginOverlay'))
+          s=s.replace('popupLoginOverlay','popupLogMasuk')
+          pathlib.Path('app.js').write_text(s,encoding='utf-8')
+          css=pathlib.Path('style.css'); c=css.read_text(encoding='utf-8')
+          if '.folder-pelbagai' not in c:
+              c+='\n.folder-pelbagai{min-height:96px;padding:22px 18px!important;font-size:17px!important;line-height:1.35!important}\n@media (max-width:640px){.folder-pelbagai{min-height:88px;padding:20px 14px!important;font-size:16px!important}}\n'
+              css.write_text(c,encoding='utf-8')
+          if '.swal2-container' not in c:
+              c=css.read_text(encoding='utf-8')+'\n.swal2-container{z-index:100000!important}\n'
+              css.write_text(c,encoding='utf-8')
+          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
+          h=re.sub(r'app\.js\?v=[^\"\' ]+', 'app.js?v=20261223-langkah5-pulih9', h)
+          h=re.sub(r'style\.css\?v=[^\"\' ]+', 'style.css?v=20261223-langkah5-pulih9', h)
+          idx.write_text(h,encoding='utf-8')
+          PY
+      - run: node --check app.js && echo APP_OK
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git rm -q app-portal-erph-fix.js
+          git add app.js index.html style.css
+          git diff --cached --quiet || git commit -m 'Langkah 5: pulihkan app.js, kad folder pelbagai lebih besar dan lebar'
+          git push
