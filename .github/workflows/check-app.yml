@@ -11,16 +11,19 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           app=pathlib.Path('app.js'); a=app.read_text(encoding='utf-8')
-          a=a.replace("teks(el)==='SENARAI FOLDER'", "teks(el).indexOf('SENARAI FOLDER')===0")
+          old="tajuk.parentNode.insertBefore(b,tajuk);"
+          new="var kad=kadFolder()[0]; if(kad&&kad.parentNode){kad.parentNode.parentNode.insertBefore(b,kad.parentNode);}else{tajuk.parentNode.insertBefore(b,tajuk);}"
+          if old in a: a=a.replace(old,new)
+          a=a.replace("if(tajuk && !document.getElementById('btnUbahKedudukanFolder'))", "if(!document.getElementById('btnUbahKedudukanFolder') && (tajuk || kadFolder().length))")
           app.write_text(a,encoding='utf-8')
           idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
-          h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-ubahkedudukan15', h)
+          h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-ubahkedudukan16', h)
           idx.write_text(h,encoding='utf-8')
-          print('fix done')
+          print('fallback done', new in a)
           PY
           node --check app.js
           git config user.name github-actions
           git config user.email actions@github.com
           git add app.js index.html
-          git diff --cached --quiet || git commit -m "Betulkan butang ubah kedudukan folder"
+          git diff --cached --quiet || git commit -m "Papar butang ubah kedudukan atas senarai folder"
           git push
