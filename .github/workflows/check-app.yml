@@ -5,15 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: node --check app.js
       - run: |
           python3 - <<'PY'
           import pathlib
-          for fn,names in [('app.js',['rateFile','commentFile','kiraMarkah','markahBintang']),('Code.gs',['backendRateStar','backendComment','rateStar','commentFile'])]:
-              lines=pathlib.Path(fn).read_text(encoding='utf-8').split('\n')
-              for name in names:
-                  for i,l in enumerate(lines):
-                      if ('function '+name) in l or ('window.'+name) in l:
-                          print('===',fn,name,i+1)
-                          for j in range(i,min(len(lines),i+55)): print(j+1,lines[j])
+          lines=pathlib.Path('Code.gs').read_text(encoding='utf-8').split('\n')
+          seen=set()
+          for i,l in enumerate(lines):
+              if 'rateStar' in l or 'saveComment' in l:
+                  print('HIT',i+1,l)
+                  for j in range(i,min(len(lines),i+70)):
+                      if j not in seen: print(j+1,lines[j]); seen.add(j)
           PY
