@@ -3511,3 +3511,10 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 #btnTetapanProfil{min-height:36px;color:#115e59!important;background:#f0fdfa!important;border:1px solid #5eead4!important}
 #identitiGambar{flex-shrink:0}
 @media(max-width:640px){#btnTetapanProfil{padding:8px 10px}#identitiGambar{width:30px!important;height:30px!important}}
+
+/* header-profil25: nama/sekolah tidak bertindih butang Profil/Keluar */
+#identitiSesi{max-width:min(46vw,420px)!important;min-width:0!important;overflow:hidden!important}
+#identitiSesi .identiti-teks{min-width:0!important;overflow:hidden!important}
+#identitiNama,#identitiPeranan{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#btnTetapanProfil,#logoutBtn{flex-shrink:0!important;white-space:nowrap!important}
+@media(max-width:640px){#identitiSesi{max-width:38vw!important}#identitiPeranan{display:none!important}}
