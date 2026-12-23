@@ -6380,6 +6380,6 @@ if (window.MutationObserver && document.body)
       }
     });
   };
-  setInterval(kemasHeader,800);
+  setInterval(function(){try{if(window.credentialGoogleSemasa)sessionStorage.setItem('erph_credential',window.credentialGoogleSemasa);}catch(e){} kemasHeader();},800);
   document.addEventListener('DOMContentLoaded',kemasHeader);
 })();
