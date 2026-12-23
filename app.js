@@ -6266,7 +6266,7 @@ if (window.MutationObserver && document.body)
   }
   function pasang(){
     if(!isAdminPanel()){ var old=document.getElementById('btnUbahKedudukanFolder'); if(old) old.remove(); aktif=false; kemas(); return; }
-    var tajuk=null; document.querySelectorAll('h1,h2,h3,h4,div,span').forEach(function(el){ if(!tajuk && teks(el)==='SENARAI FOLDER') tajuk=el; });
+    var tajuk=null; document.querySelectorAll('h1,h2,h3,h4,div,span').forEach(function(el){ if(!tajuk && teks(el).indexOf('SENARAI FOLDER')===0) tajuk=el; });
     if(tajuk && !document.getElementById('btnUbahKedudukanFolder')){ var b=document.createElement('button'); b.id='btnUbahKedudukanFolder'; b.type='button'; b.className='btn-ubah-kedudukan'; b.textContent='Ubah Kedudukan Folder'; b.onclick=function(){ aktif=!aktif; kemas(); }; tajuk.parentNode.insertBefore(b,tajuk); }
     kemas();
   }
