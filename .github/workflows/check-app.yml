@@ -9,19 +9,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import pathlib, sys
-          p=pathlib.Path('Code.gs'); s=p.read_text(encoding='utf-8')
-          anchor='const hasilAppend = denganKunci_(function() {'
-          insert=anchor+"\n    const rekodLama = rateSheet.getDataRange().getValues();\n    for (let i = rekodLama.length - 1; i >= 1; i--) {\n      if (rekodLama[i][1] === obj.group && rekodLama[i][2] === obj.week && rekodLama[i][3] === obj.userName) rateSheet.deleteRow(i + 1);\n    }"
-          if 'rekodLama' in s: print('ALREADY')
-          elif anchor in s: s=s.replace(anchor,insert,1); print('PATCHED')
-          else: print('NO_ANCHOR'); sys.exit(1)
-          p.write_text(s,encoding='utf-8')
+          import pathlib, re
+          for fn in ['app.js','Code.gs','index.html']:
+              s=pathlib.Path(fn).read_text(encoding='utf-8')
+              print('===',fn)
+              for term in ['adminKumpulanSah_','backendUpdateGroup','function createWeek','email: user','user.email','currentUser','activeGroup','isGroupAdmin','groupAdmin','adminEmails','pecahSenaraiEmel','+ Minggu','Minggu</span>','renameWeek','deleteWeek','reorderWeeks']:
+                  for m in list(re.finditer(re.escape(term),s))[:4]:
+                      a=max(0,m.start()-220); b=min(len(s),m.end()+420)
+                      print('---',term,repr(s[a:b]))
           PY
-      - run: cp Code.gs /tmp/Code.js && node --check /tmp/Code.js && echo SYNTAX_OK
-      - run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add Code.gs
-          git diff --cached --quiet || git commit -m 'Upload RPH baharu reset bintang dan notifikasi 1 bintang'
-          git push
