@@ -610,7 +610,7 @@
             paparIdentitiSesi();
             tutupPopupLogMasuk(false);
             document.getElementById('logoutBtn').classList.remove('hidden');
-            document.getElementById('changePassBtn').classList.remove('hidden');
+            var _cp=document.getElementById('changePassBtn'); if(_cp)_cp.classList.remove('hidden');
             showGroupSelection();
         }
 
@@ -1262,7 +1262,7 @@
                         paparIdentitiSesi();
                         tutupPopupLogMasuk(false);
                         document.getElementById('logoutBtn').classList.remove('hidden');
-                        document.getElementById('changePassBtn').classList.remove('hidden');
+                        var _cp=document.getElementById('changePassBtn'); if(_cp)_cp.classList.remove('hidden');
                         const kumpulanAktif = (user.groups || []).find(g => g.group === user.activeGroup);
                         if (kumpulanAktif) {
                             const paparanAsal = user.activeView;
@@ -6383,3 +6383,5 @@ if (window.MutationObserver && document.body)
   setInterval(function(){try{if(window.credentialGoogleSemasa)sessionStorage.setItem('erph_credential',window.credentialGoogleSemasa);}catch(e){} kemasHeader();},800);
   document.addEventListener('DOMContentLoaded',kemasHeader);
 })();
+
+/* hantar-rph26: Pass button removed, group entry must still open */
