@@ -1730,7 +1730,7 @@
                         
                         // CHECK IF MAIN FOLDER FOR LAYOUT
                         let isMain = w === "MAKLUMAT UTAMA";
-                        let layoutClass = !/^MINGGU\s+\d+$/i.test(String(w).trim()) ? "col-span-2 justify-self-center w-full folder-pelbagai" : "
+                        let layoutClass = !(String(w).trim().indexOf('MINGGU ')===0 && !isNaN(Number(String(w).trim().slice(7)))) ? "col-span-2 justify-self-center w-full folder-pelbagai" : "
 
                         // SPECIAL COLOR FOR MAKLUMAT UTAMA
                         if(isMain) {
@@ -1774,7 +1774,7 @@
                         let isMain = w === "MAKLUMAT UTAMA";
                         // ALSO check if it's the very first item AND there are multiple items, treat as header if user wants
                         // But for now strict to name to prevent confusion.
-                        let layoutClass = !/^MINGGU\s+\d+$/i.test(String(w).trim()) ? "col-span-2 justify-self-center w-full folder-pelbagai" : "
+                        let layoutClass = !(String(w).trim().indexOf('MINGGU ')===0 && !isNaN(Number(String(w).trim().slice(7)))) ? "col-span-2 justify-self-center w-full folder-pelbagai" : "
 
                         if(isMain) {
                             colorClass = "bg-purple-100 text-purple-900 border-purple-300 ring-2 ring-purple-200 shadow-md";
