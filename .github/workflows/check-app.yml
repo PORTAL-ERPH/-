@@ -7,29 +7,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Patch group entry after Pass removal
+      - name: Anti flash loading overlay
         run: |
           python3 - <<'PY'
           import re
-          s=open('app.js').read()
-          old="document.getElementById('changePassBtn').classList.remove('hidden');"
-          new="var _cp=document.getElementById('changePassBtn'); if(_cp)_cp.classList.remove('hidden');"
-          print('occurrences', s.count(old))
-          s=s.replace(old,new)
-          s=re.sub(r"document\.getElementById\('changePassBtn'\)\.classList\.add\('hidden'\);", "var _cp2=document.getElementById('changePassBtn'); if(_cp2)_cp2.classList.add('hidden');", s)
-          if 'hantar-rph26' not in s:
-              s += "\n/* hantar-rph26: Pass button removed, group entry must still open */\n"
-          open('app.js','w').write(s)
           h=open('index.html').read()
-          h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-hantar26', h)
-          h=re.sub(r'style\.css\?v=[^"\' ]+', 'style.css?v=20261223-hantar26', h)
+          print(re.findall(r'<body[^>]*>',h)[:2])
+          if 'erph-loading27' not in h:
+              crit="<style id=\"erph-critical27\">html:not(.erph-ready) body>*:not(#erph-loading){visibility:hidden!important}html:not(.erph-ready) body{background:linear-gradient(160deg,#064e3b,#047857)!important}#erph-loading{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(160deg,#064e3b,#047857);color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;transition:opacity .35s}html.erph-ready #erph-loading{opacity:0;pointer-events:none}.erph-spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:erphspin .8s linear infinite}@keyframes erphspin{to{transform:rotate(360deg)}}</style>"
+              h=h.replace('</head>',crit+'</head>',1)
+              overlay='<div id="erph-loading" role="status" aria-live="polite"><div class="erph-spin"></div><div style="font-size:26px;font-weight:800;letter-spacing:.02em">Portal eRPH</div><div style="font-size:15px;opacity:.92">Memuatkan portal\u2026</div><div style="font-size:13px;opacity:.75">Sila tunggu sebentar</div></div><!-- erph-loading27 -->'
+              h=re.sub(r'(<body[^>]*>)',r'\1'+overlay,h,count=1)
+              ready="<script>(function(){var t=Date.now();function siap(){document.documentElement.classList.add('erph-ready');setTimeout(function(){var o=document.getElementById('erph-loading');if(o)o.remove();},450);}function semak(){var txt=(document.body&&document.body.innerText)||'';var nama='';var el=document.getElementById('namaSekolahHeader')||document.querySelector('h1');if(el)nama=el.innerText||'';var dataSiap=(nama&&nama.indexOf('Memuatkan')<0&&nama.trim().length>3)||txt.indexOf('Log Masuk Pemilik')>=0||txt.indexOf('PILIH KUMPULAN ANDA')>=0;if(dataSiap&&Date.now()-t>350){siap();return;}if(Date.now()-t>12000){siap();return;}setTimeout(semak,200);}setTimeout(semak,200);})();</script>"
+              h=h.replace('</body>',ready+'</body>',1)
+          h=re.sub(r'app\.js\?v=[^"\' ]+','app.js?v=20261223-muat27',h)
+          h=re.sub(r'style\.css\?v=[^"\' ]+','style.css?v=20261223-muat27',h)
           open('index.html','w').write(h)
+          print('overlay', 'erph-loading27' in h)
           PY
           node --check app.js
-          grep -n "changePassBtn" app.js | head
+          grep -o "erph-loading27" index.html
           grep -o "app.js?v=[^\"']*" index.html
           git config user.name "portal-erph-bot"
           git config user.email "portal-erph-bot@users.noreply.github.com"
-          git add app.js index.html
-          git diff --cached --quiet || git commit -m "Baiki pintu kumpulan selepas buang butang Pass"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Loading kemas tanpa flash paparan rosak"
           git push
