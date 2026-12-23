@@ -4854,7 +4854,7 @@
                 showCancelButton: true,
                 inputAttributes: { min: 1, step: 1, inputmode: 'numeric' },
                 inputValidator: (v) => { const s = String(v || '').trim(); return s && s.length <= 80 && (namaMingguSah(s) || (/[A-Za-z]/.test(s) && !/^MINGGU(\s|$)/i.test(s))) ? null : 'Tidak diterima. Semak nama folder.'; }
-                    ,
+               ,
             });
             if (!newName) return; const namaBaharu = folderMinggu ? normalNamaMinggu(newName) : String(newName || '').trim().replace(/\s+/g, ' '); if (newName && namaBaharu !== weekName) {
                 showLoading(true, "MENUKAR NAMA FOLDER...");
