@@ -3508,6 +3508,6 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 
 
 /* tetapan-profil19 */
-#btnTetapanProfil{min-height:36px}
+#btnTetapanProfil{min-height:36px;color:#115e59!important;background:#f0fdfa!important;border:1px solid #5eead4!important}
 #identitiGambar{flex-shrink:0}
 @media(max-width:640px){#btnTetapanProfil{padding:8px 10px}#identitiGambar{width:30px!important;height:30px!important}}
