@@ -6361,7 +6361,7 @@ if (window.MutationObserver && document.body)
         Swal.fire({title:'Menyimpan profil...',allowOutsideClick:false,didOpen:function(){Swal.showLoading();}});
         runAPI('kemasKiniProfilSendiri',{email:u.email,credential:window.credentialGoogleSemasa||'',nama:hasil.value.nama,gambarData:gambarBaharu,buangGambar:buangGambar}).then(function(r){
           if(r&&r.status==='success'){user.nama=r.nama;user.gambarProfil=r.gambarProfil||'';simpanSesiProfil();kemasHeader();Swal.fire('Profil disimpan','Nama dan gambar profil telah dikemas kini.','success').then(function(){if(typeof loadDashboard==='function')loadDashboard();});}
-          else Swal.fire('Gagal simpan profil',(r&&r.message)||'Sila cuba lagi.','error');
+          else Swal.fire('Gagal simpan profil',(r&&(r.message||r.mesej))||'Sila cuba lagi.','error');
         }).catch(function(e){Swal.fire('Gagal simpan profil',String(e&&e.message||e),'error');});
       }else if(hasil.isDenied){
         var emelBaharu=hasil.value.emel;
@@ -6374,7 +6374,7 @@ if (window.MutationObserver && document.body)
                 try{localStorage.removeItem('erph_session');localStorage.removeItem('erph_last_session');}catch(e){}
                 if(typeof doLogout==='function')doLogout(); else location.reload();
               });
-            }else Swal.fire('Gagal tukar emel',(r&&r.message)||'Sila cuba lagi.','error');
+            }else Swal.fire('Gagal tukar emel',(r&&(r.message||r.mesej))||'Sila cuba lagi.','error');
           }).catch(function(e){Swal.fire('Gagal tukar emel',String(e&&e.message||e),'error');});
         });
       }
