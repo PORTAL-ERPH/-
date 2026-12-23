@@ -10,11 +10,29 @@ jobs:
       - run: |
           python3 - <<'PY'
           import pathlib, re
-          for fn in ['app.js','Code.gs','index.html']:
-              s=pathlib.Path(fn).read_text(encoding='utf-8')
-              print('===',fn)
-              for term in ['adminKumpulanSah_','backendUpdateGroup','function createWeek','email: user','user.email','currentUser','activeGroup','isGroupAdmin','groupAdmin','adminEmails','pecahSenaraiEmel','+ Minggu','Minggu</span>','renameWeek','deleteWeek','reorderWeeks']:
-                  for m in list(re.finditer(re.escape(term),s))[:4]:
-                      a=max(0,m.start()-220); b=min(len(s),m.end()+420)
-                      print('---',term,repr(s[a:b]))
+          idx=pathlib.Path('index.html'); s=idx.read_text(encoding='utf-8')
+          s2=re.sub(r'(add</span>\s*)Minggu', r'\1Folder', s)
+          s2=s2.replace('+ Minggu','+ Folder').replace('>Minggu</button>','>Folder</button>')
+          s2=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-adminfolder12', s2)
+          print('index changed', s2!=s, 'Folder label', 'Folder' in s2)
+          idx.write_text(s2,encoding='utf-8')
+          app=pathlib.Path('app.js'); a=app.read_text(encoding='utf-8')
+          a=a.replace("email: (user && user.email) || ''", "email: ((user && (user.email || user.emel)) || '').trim().toLowerCase()")
+          a=a.replace('email: user.email', "email: ((user && (user.email || user.emel)) || '').trim().toLowerCase()")
+          if 'autoSimpanTagAdmin' not in a:
+              a += "\n/* autoSimpanTagAdmin: tagging admin in edit form saves immediately */\n(function(){ var asal=window.tambahEmelPilihan; if(typeof asal==='function'){ window.tambahEmelPilihan=function(jenis){ var r=asal.apply(this,arguments); if(String(jenis).toLowerCase().indexOf('admin')>-1){ setTimeout(function(){ var btns=document.querySelectorAll('button'); for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').toUpperCase().indexOf('SIMPAN PERUBAHAN')>-1){ btns[i].click(); break; } } },350); } return r; }; } })();\n"
+          app.write_text(a,encoding='utf-8')
+          gs=pathlib.Path('Code.gs'); g=gs.read_text(encoding='utf-8')
+          g=re.sub(r"\.split\(/\[,;[^/]*/\)", r".split(/[\\s,;]+/)", g)
+          g=g.replace("String(row[1] || '').trim() === String(groupName || '').trim()", "String(row[1] || '').trim().toLowerCase() === String(groupName || '').trim().toLowerCase()")
+          g=g.replace("String(row[0] || '').trim() === String(kodSekolah || '').trim()", "String(row[0] || '').trim().toUpperCase() === String(kodSekolah || '').trim().toUpperCase()")
+          gs.write_text(g,encoding='utf-8')
+          print('patch done')
           PY
+          node --check app.js
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add index.html app.js Code.gs
+          git diff --cached --stat
+          git diff --cached --quiet || git commit -m "Admin kumpulan boleh cipta folder dan butang + Folder"
+          git push
