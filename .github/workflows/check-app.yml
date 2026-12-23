@@ -8,18 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          python3 - <<'PY'
-          import pathlib, re
-          app=pathlib.Path('app.js'); a=app.read_text(encoding='utf-8')
-          if 'toolbar-interval18' not in a:
-              a=a.rstrip()+"\n/* toolbar-interval18 */ setInterval(function(){var u=document.getElementById('btnUbahKedudukanFolder'); if(!u)return; var bs=[].slice.call(document.querySelectorAll('button')); var j=bs.find(function(b){return b.textContent.indexOf('Jana RPH AI')>-1;}); var f=bs.find(function(b){return b.textContent.indexOf('add')>-1&&b.textContent.indexOf('Folder')>-1;}); var bar=document.getElementById('toolbarFolder'); if(!bar){bar=document.createElement('div');bar.id='toolbarFolder';bar.className='toolbar-folder';u.parentNode.insertBefore(bar,u);} [j,f,u].forEach(function(b){if(b&&b.parentNode!==bar)bar.appendChild(b);});},800);\n"
-              app.write_text(a,encoding='utf-8')
-          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8'); h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-toolbar18', h); idx.write_text(h,encoding='utf-8')
-          print('interval done')
-          PY
-          node --check app.js
-          git config user.name github-actions
-          git config user.email actions@github.com
-          git add app.js index.html
-          git diff --cached --quiet || git commit -m "Toolbar folder kekal satu baris"
-          git push
+          echo '=== DOPOST ==='
+          grep -n -A 90 'function doPost' Code.gs | head -n 120
+          echo '=== SHEETS ==='
+          grep -n 'getSheetByName\|insertSheet\|NAMA_TAB' Code.gs | head -n 80
+          echo '=== USER APP ==='
+          grep -n 'sessionStorage\|let user\|var user\|userName\|handleCredential\|googleLogin\|loginGoogle' app.js | head -n 80
+          echo '=== HEADER INDEX ==='
+          grep -n 'changePassBtn\|userInfoNav\|logoutBtn\|navNama\|navAvatar' index.html app.js | head -n 40
