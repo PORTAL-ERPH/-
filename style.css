@@ -3493,3 +3493,11 @@ body.cetak-laporan .garis-tandatangan{height:58px!important}
 button[onclick*="QR"],button[onclick*="Qr"],button[onclick*="qr"]{box-sizing:border-box!important;min-height:52px!important;padding:12px 20px!important;margin:0 0 14px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;text-align:center!important}
 @media (max-width:640px){.kad-laporan-ketua{padding:16px!important;margin:12px auto 16px!important;border-radius:14px!important}.grid-laporan-ketua{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}.baris-butang-laporan{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}.baris-butang-laporan .butang-laporan{min-height:56px!important;width:100%!important}button[onclick*="QR"],button[onclick*="Qr"],button[onclick*="qr"]{width:100%!important;min-height:54px!important}}
 
+/* ubah-kedudukan14 */
+[title*="Seret untuk susun"]{display:none!important}
+.btn-ubah-kedudukan{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 14px;padding:11px 20px;border:1.5px solid #0f766e;border-radius:12px;background:#fff;color:#0f766e;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(15,118,110,.12)}
+.btn-ubah-kedudukan.aktif{background:#0f766e;color:#fff}
+body.mod-ubah-kedudukan [data-folder-drag]{outline:2px dashed #14b8a6!important;outline-offset:2px;cursor:grab!important;touch-action:none}
+body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
+@media (max-width:640px){.btn-ubah-kedudukan{width:100%;min-height:52px}}
+

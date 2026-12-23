@@ -6249,3 +6249,29 @@ if (window.MutationObserver && document.body)
 
 /* autoSimpanTagAdmin: tagging admin in edit form saves immediately */
 (function(){ var asal=window.tambahEmelPilihan; if(typeof asal==='function'){ window.tambahEmelPilihan=function(jenis){ var r=asal.apply(this,arguments); if(String(jenis).toLowerCase().indexOf('admin')>-1){ setTimeout(function(){ var btns=document.querySelectorAll('button'); for(var i=0;i<btns.length;i++){ if((btns[i].textContent||'').toUpperCase().indexOf('SIMPAN PERUBAHAN')>-1){ btns[i].click(); break; } } },350); } return r; }; } })();
+
+/* ubah-kedudukan14 */
+(function(){
+  var aktif=false;
+  function teks(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();}
+  function isAdminPanel(){ var bs=[].slice.call(document.querySelectorAll('button')); return bs.some(function(b){var t=teks(b); return t.indexOf('Folder')>-1 && t.indexOf('add')>-1 || t.indexOf('Kongsi Link')>-1;}); }
+  function kadFolder(){ return [].slice.call(document.querySelectorAll('[draggable="true"],[data-folder-drag]')); }
+  function kemas(){
+    document.querySelectorAll('[title*="Seret untuk susun"]').forEach(function(el){ el.style.display='none'; });
+    kadFolder().forEach(function(el){ el.setAttribute('data-folder-drag','1'); el.draggable=aktif; el.classList.toggle('folder-boleh-drag',aktif); });
+    document.body.classList.toggle('mod-ubah-kedudukan',aktif);
+    var btn=document.getElementById('btnUbahKedudukanFolder');
+    if(btn){ btn.textContent=aktif?'Selesai Ubah Kedudukan':'Ubah Kedudukan Folder'; btn.classList.toggle('aktif',aktif); btn.setAttribute('aria-pressed',aktif?'true':'false'); }
+    document.querySelectorAll('p,div,span,small').forEach(function(el){ if(el.children.length===0){ var t=teks(el); if(t.indexOf('Drag & Drop')>-1 || t.indexOf('Ubah kedudukan folder: tekan')>-1 || t.indexOf('Mod ubah kedudukan aktif')>-1){ el.textContent=aktif?'Mod ubah kedudukan aktif: seret kotak folder untuk menyusun. Susunan disimpan automatik. Tekan Selesai Ubah Kedudukan apabila siap.':'Tip: Tekan Ubah Kedudukan Folder untuk menyusun folder. Klik folder untuk buka. Klik kanan folder untuk rename atau padam.'; } } });
+  }
+  function pasang(){
+    if(!isAdminPanel()){ var old=document.getElementById('btnUbahKedudukanFolder'); if(old) old.remove(); aktif=false; kemas(); return; }
+    var tajuk=null; document.querySelectorAll('h1,h2,h3,h4,div,span').forEach(function(el){ if(!tajuk && teks(el)==='SENARAI FOLDER') tajuk=el; });
+    if(tajuk && !document.getElementById('btnUbahKedudukanFolder')){ var b=document.createElement('button'); b.id='btnUbahKedudukanFolder'; b.type='button'; b.className='btn-ubah-kedudukan'; b.textContent='Ubah Kedudukan Folder'; b.onclick=function(){ aktif=!aktif; kemas(); }; tajuk.parentNode.insertBefore(b,tajuk); }
+    kemas();
+  }
+  document.addEventListener('click',function(e){ if(aktif && e.target.closest && e.target.closest('[data-folder-drag]')){ e.preventDefault(); e.stopPropagation(); } },true);
+  var t=null; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(pasang,120); }).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pasang); else pasang();
+})();
+
