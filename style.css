@@ -3475,3 +3475,8 @@ body.cetak-laporan .garis-tandatangan{height:58px!important}
 /* Langkah 5: kad folder pelbagai lebih besar/lebar (telefon & komputer) */
 .folder-pelbagai{min-height:96px;padding:22px 18px!important;font-size:17px!important;line-height:1.35!important}
 @media (max-width:640px){.folder-pelbagai{min-height:88px;padding:20px 14px!important;font-size:16px!important}}
+
+/* Popup SweetAlert (termasuk kod Master Admin) mesti di atas overlay log masuk */
+.swal2-container{z-index:100000!important}
+
+
