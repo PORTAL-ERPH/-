@@ -3890,9 +3890,9 @@ function hantarTindakanSekolah_(action, data) {
     case "getAllGroups": return backendGetAllGroups();
     case "updateGroup": return backendUpdateGroup(data);
     case "deleteGroup": return backendDeleteGroup(data.groupName);
-    case "getProfilSendiri": return backendGetProfilSendiri(obj);
-    case "kemasKiniProfilSendiri": return backendKemasKiniProfilSendiri(obj);
-    case "tukarEmelSendiri": return backendTukarEmelSendiri(obj);
+    case "getProfilSendiri": return backendGetProfilSendiri(data);
+    case "kemasKiniProfilSendiri": return backendKemasKiniProfilSendiri(data);
+    case "tukarEmelSendiri": return backendTukarEmelSendiri(data);
     case "getAllUsers": return backendGetAllUsers();
     case "resetUserPassword": return backendResetPassword(data.email || data.ic);
     case "changePassword": return backendChangePassword(data.email || data.ic, data.newPass);
@@ -4054,7 +4054,7 @@ function profilBarisPengguna_(ss,email){
   for(var i=1;i<data.length;i++){if(String(data[i][2]||"").trim().toLowerCase()===emel)return {sheet:sheet,data:data,row:i+1,nama:String(data[i][1]||""),email:emel,gambar:String(data[i][9]||"")};}
   return null;
 }
-function backendGetProfilSendiri(obj){
+function backendGetProfilSendiri(data){
   var ss=getSS(); var p=profilBarisPengguna_(ss,obj&&obj.email);
   if(!p)return {status:"error",message:"Rekod pengguna tidak dijumpai."};
   return {status:"success",nama:p.nama,email:p.email,gambarProfil:p.gambar};
@@ -4064,7 +4064,7 @@ function sahkanSesiProfil_(obj){
   if(!emel||!sahkanTokenGoogle_(emel,obj&&obj.credential))return "";
   return emel;
 }
-function backendKemasKiniProfilSendiri(obj){
+function backendKemasKiniProfilSendiri(data){
   var emel=sahkanSesiProfil_(obj);
   if(!emel)return {status:"error",message:"Sesi Google telah tamat. Sila log keluar dan log masuk semula, kemudian cuba lagi."};
   var ss=getSS(); var p=profilBarisPengguna_(ss,emel);
@@ -4112,7 +4112,7 @@ function backendKemasKiniProfilSendiri(obj){
   p.sheet.getRange(p.row,10).setValue(gambar);
   return {status:"success",nama:nama,email:emel,gambarProfil:gambar,message:"Profil berjaya dikemas kini."};
 }
-function backendTukarEmelSendiri(obj){
+function backendTukarEmelSendiri(data){
   var lama=sahkanSesiProfil_(obj);
   if(!lama)return {status:"error",message:"Sesi Google telah tamat. Sila log keluar dan log masuk semula, kemudian cuba lagi."};
   var baharu=String((obj&&obj.emelBaharu)||"").trim().toLowerCase();
