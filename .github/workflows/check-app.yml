@@ -10,27 +10,16 @@ jobs:
       - run: |
           python3 - <<'PY'
           import pathlib, re
-          js=r'''
-          /* toolbar-folder17 */
-          (function(){ function teks(el){return (el&&el.textContent||'').replace(/\s+/g,' ').trim();} function susun(){ var ubah=document.getElementById('btnUbahKedudukanFolder'); if(!ubah) return; var btns=[].slice.call(document.querySelectorAll('button')); var jana=btns.find(function(b){return teks(b).indexOf('Jana RPH AI')>-1;}); var folder=btns.find(function(b){var t=teks(b); return t.indexOf('add')>-1 && t.indexOf('Folder')>-1;}); var bar=document.getElementById('toolbarFolder'); if(!bar){ bar=document.createElement('div'); bar.id='toolbarFolder'; bar.className='toolbar-folder'; ubah.parentNode.insertBefore(bar,ubah); } [jana,folder,ubah].forEach(function(b){ if(b && b.parentNode!==bar) bar.appendChild(b); }); } var t=null; new MutationObserver(function(){clearTimeout(t);t=setTimeout(susun,150);}).observe(document.documentElement,{childList:true,subtree:true}); if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',susun); else susun(); })();
-          '''
-          css='''
-          /* toolbar-folder17 */
-          .toolbar-folder{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:stretch!important;gap:10px!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px!important}
-          .toolbar-folder>button{box-sizing:border-box!important;min-height:48px!important;margin:0!important;padding:11px 18px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;border-radius:12px!important}
-          @media (max-width:640px){.toolbar-folder{justify-content:stretch!important}.toolbar-folder>button{flex:1 1 140px!important;min-height:52px!important}}
-          '''
           app=pathlib.Path('app.js'); a=app.read_text(encoding='utf-8')
-          if 'toolbar-folder17' not in a: app.write_text(a.rstrip()+'\n'+js+'\n',encoding='utf-8')
-          st=pathlib.Path('style.css'); s=st.read_text(encoding='utf-8')
-          if 'toolbar-folder17' not in s: st.write_text(s.rstrip()+'\n'+css+'\n',encoding='utf-8')
-          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8')
-          h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-toolbar17', h); h=re.sub(r'style\.css\?v=[^"\' ]+', 'style.css?v=20261223-toolbar17', h); idx.write_text(h,encoding='utf-8')
-          print('toolbar done')
+          if 'toolbar-interval18' not in a:
+              a=a.rstrip()+"\n/* toolbar-interval18 */ setInterval(function(){var u=document.getElementById('btnUbahKedudukanFolder'); if(!u)return; var bs=[].slice.call(document.querySelectorAll('button')); var j=bs.find(function(b){return b.textContent.indexOf('Jana RPH AI')>-1;}); var f=bs.find(function(b){return b.textContent.indexOf('add')>-1&&b.textContent.indexOf('Folder')>-1;}); var bar=document.getElementById('toolbarFolder'); if(!bar){bar=document.createElement('div');bar.id='toolbarFolder';bar.className='toolbar-folder';u.parentNode.insertBefore(bar,u);} [j,f,u].forEach(function(b){if(b&&b.parentNode!==bar)bar.appendChild(b);});},800);\n"
+              app.write_text(a,encoding='utf-8')
+          idx=pathlib.Path('index.html'); h=idx.read_text(encoding='utf-8'); h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-toolbar18', h); idx.write_text(h,encoding='utf-8')
+          print('interval done')
           PY
           node --check app.js
           git config user.name github-actions
           git config user.email actions@github.com
-          git add app.js style.css index.html
-          git diff --cached --quiet || git commit -m "Toolbar folder satu baris"
+          git add app.js index.html
+          git diff --cached --quiet || git commit -m "Toolbar folder kekal satu baris"
           git push
