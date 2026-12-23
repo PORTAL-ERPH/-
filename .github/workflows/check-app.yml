@@ -16,7 +16,7 @@ jobs:
                   for j in range(max(0,i-30),min(len(lines),i+15)): print('BADGE',j+1,lines[j])
           start=[i for i,l in enumerate(lines) if 'async function rateFile' in l][0]
           end=start
-          while lines[end].strip()!='}' or end<start+10: end+=1
+          end=start+29
           print('RATEFILE',start+1,end+1)
           new='''        async function rateFile(fid, rating, tName, fName, komenSedia) {
               const wk = document.getElementById('viewingWeek').innerText;
