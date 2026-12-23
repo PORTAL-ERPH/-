@@ -4080,14 +4080,14 @@ function backendKemasKiniProfilSendiri(data){
   if(obj&&obj.gambarData){
     var m=String(obj.gambarData).match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/);
     if(!m)return {status:"error",message:"Gambar tidak sah. Pilih fail PNG, JPG atau WEBP."};
-    if(m[2].length*3/4>600*1024)return {status:"error",message:"Gambar terlalu besar selepas dikecilkan. Cuba gambar yang lebih kecil."};
-    var ext=m[1]==="jpeg"?"jpg":m[1];
-    var blob=Utilities.newBlob(Utilities.base64Decode(m[2]),"image/"+m[1],"profil-"+emel.replace(/[^a-z0-9]+/g,"-")+"-"+Date.now()+"."+ext);
-    var induk=DriveApp.getFolderById(dapatkanFolderId_());
-    var it=induk.getFoldersByName("Gambar Profil"); var folder=it.hasNext()?it.next():induk.createFolder("Gambar Profil");
-    var fail=folder.createFile(blob);
-    fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
-    gambar="https://drive.google.com/thumbnail?id="+fail.getId()+"&sz=w256";
+    if(String(obj.gambarData).length>45000)return {status:"error",message:"Gambar terlalu besar selepas dikecilkan. Cuba gambar yang lebih kecil."}; gambar=String(obj.gambarData);
+    // gambar disimpan terus dalam rekod pengguna
+    
+    
+    
+    
+    
+    
   }
   if((obj&&obj.buangGambar)||(obj&&obj.gambarData)){
     var idLama=(String(p.gambar).match(/id=([A-Za-z0-9_-]+)/)||[])[1];
