@@ -6242,3 +6242,26 @@ if (window.MutationObserver && document.body)
     { childList: true, subtree: true });
 })();
 
+
+/* Popup kod Master dalam app (SweetAlert tersembunyi di belakang dialog log masuk) */
+window.accessMaster = function () {
+  var lama = document.getElementById('popupKodMaster'); if (lama) lama.remove();
+  var ov = document.createElement('div'); ov.id = 'popupKodMaster';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.innerHTML = '<div style="background:#fff;border-radius:18px;padding:26px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)"><h2 style="margin:0 0 8px;font-size:22px;font-weight:800">Akses Master Admin</h2><p style="margin:0 0 16px;color:#475569">Masukkan Kod Master (PIN):</p><input id="inputKodMaster" type="password" placeholder="Kod Master" autocomplete="off" style="width:100%;box-sizing:border-box;padding:13px;border:2px solid #cbd5e1;border-radius:12px;font-size:17px;text-align:center;margin-bottom:14px"><div style="display:flex;gap:10px"><button id="batalKodMaster" style="flex:1;padding:13px;border:0;border-radius:12px;background:#e2e8f0;font-weight:800;cursor:pointer">Batal</button><button id="semakKodMaster" style="flex:2;padding:13px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:800;cursor:pointer">SEMAK &amp; MASUK</button></div><p id="ralatKodMaster" style="color:#dc2626;font-weight:700;margin:12px 0 0"></p></div>';
+  document.body.appendChild(ov);
+  var inp = document.getElementById('inputKodMaster'); inp.focus();
+  document.getElementById('batalKodMaster').onclick = function () { ov.remove(); };
+  function semak() {
+    var pin = inp.value.trim();
+    if (!pin) { document.getElementById('ralatKodMaster').textContent = 'Sila masukkan Kod Master.'; return; }
+    ov.remove(); loading(true, 'Menyemak Kod Master...');
+    callAPI('masterLogin', { pin: pin }).then(function (res) {
+      loading(false);
+      if (res && res.success) { session = { email: 'MASTER_ADMIN', nama: 'Master Admin', role: 'master_admin', token: res.token, kodSekolah: window.KOD_SEKOLAH || '' }; saveSession(); window.isMaster = true; showMasterPanel(); if (typeof window.binaDashboard === 'function') window.binaDashboard(); }
+      else { alert((res && res.message) || 'Kod Master tidak sah.'); }
+    }).catch(function () { loading(false); alert('Sambungan ke pelayan gagal. Sila cuba lagi.'); });
+  }
+  document.getElementById('semakKodMaster').onclick = semak;
+  inp.onkeydown = function (e) { if (e.key === 'Enter') semak(); };
+};
