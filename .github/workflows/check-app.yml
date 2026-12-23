@@ -1,12 +1,35 @@
 name: check-app
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Diagnose group entry
+      - name: Patch group entry after Pass removal
         run: |
-          grep -n "showGroupSelection\|groupBtn\|switchRoleBtn\|groupSelection\|handleCredentialResponse\|bukaDashboardUtama" app.js index.html | head -n 300
-          echo ---FUNCS---
-          grep -n "function " app.js | head -n 300
+          python3 - <<'PY'
+          import re
+          s=open('app.js').read()
+          old="document.getElementById('changePassBtn').classList.remove('hidden');"
+          new="var _cp=document.getElementById('changePassBtn'); if(_cp)_cp.classList.remove('hidden');"
+          print('occurrences', s.count(old))
+          s=s.replace(old,new)
+          s=re.sub(r"document\.getElementById\('changePassBtn'\)\.classList\.add\('hidden'\);", "var _cp2=document.getElementById('changePassBtn'); if(_cp2)_cp2.classList.add('hidden');", s)
+          if 'hantar-rph26' not in s:
+              s += "\n/* hantar-rph26: Pass button removed, group entry must still open */\n"
+          open('app.js','w').write(s)
+          h=open('index.html').read()
+          h=re.sub(r'app\.js\?v=[^"\' ]+', 'app.js?v=20261223-hantar26', h)
+          h=re.sub(r'style\.css\?v=[^"\' ]+', 'style.css?v=20261223-hantar26', h)
+          open('index.html','w').write(h)
+          PY
+          node --check app.js
+          grep -n "changePassBtn" app.js | head
+          grep -o "app.js?v=[^\"']*" index.html
+          git config user.name "portal-erph-bot"
+          git config user.email "portal-erph-bot@users.noreply.github.com"
+          git add app.js index.html
+          git diff --cached --quiet || git commit -m "Baiki pintu kumpulan selepas buang butang Pass"
+          git push
