@@ -77,7 +77,7 @@ document.addEventListener('click',function(ev){
    el=el.parentElement;naik++;
  }
  /* Kad cikgu: dalam senarai nama cikgu, baris pertama ialah nama. */
- try{if(document.body.innerText.indexOf('SENARAI NAMA CIKGU')>-1){var n=ev.target;for(var i=0;i<6&&n;i++){var tt=teksEl(n);if(tt&&tt.length<160&&/Fail|TIADA FAIL|SELESAI|PERLU SEMAKAN/.test(tt)){var nama=tt.split('\n').map(function(s){return s.trim();}).filter(Boolean)[0];if(nama&&nama.length>1&&!/SENARAI|MINGGU/.test(nama))simpanPilihan({cikgu:nama});return;}n=n.parentElement;}}}catch(e){}
+ try{if(/SENARAI NAMA CIKGU|FOLDER GURU/.test(document.body.innerText)){var n=ev.target;for(var i=0;i<6&&n;i++){var tt=teksEl(n);if(tt&&tt.length<160&&/Fail|TIADA FAIL|SELESAI|PERLU SEMAKAN/.test(tt)){var nama=tt.split('\n').map(function(s){return s.trim();}).filter(Boolean)[0];if(nama&&nama.length>1&&!/SENARAI|MINGGU/.test(nama))simpanPilihan({cikgu:nama});return;}n=n.parentElement;}}}catch(e){}
 },true);
 /* Butang tukar pilihan: kembali ke senarai kumpulan dengan satu klik. */
 function butangTukar(){
