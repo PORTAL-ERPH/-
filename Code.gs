@@ -1629,7 +1629,7 @@ function normalNamaMinggu_(nama) {
   return n;
 }
 function namaMingguSah_(nama) {
-  return /^MINGGU [1-9]\d*$/.test(nama) || nama === "MAKLUMAT UTAMA";
+  return /^MINGGU [1-9]\d*$/.test(nama) || (nama === "RPT" || nama === "MAKLUMAT UTAMA");
 }
 const MESEJ_FORMAT_MINGGU = "Tidak diterima. Taip nombor minggu sahaja, integer positif tanpa had (contoh: 10 untuk folder MINGGU 10).";
 
