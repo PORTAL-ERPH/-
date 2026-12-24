@@ -5,7 +5,7 @@ var kod=(seg[0]&&seg[0]!=='-')?seg[0].toUpperCase():((new URLSearchParams(locati
 var KUNCI='erphPilihan2_'+kod;
 function baca(){try{return JSON.parse(localStorage.getItem(KUNCI)||'null');}catch(e){return null;}}
 function simpan(p){try{var o=baca()||{};for(var k in p){if(p[k])o[k]=p[k];else delete o[k];}o.masa=Date.now();localStorage.setItem(KUNCI,JSON.stringify(o));}catch(e){}}
-function teks(e){return ((e&&e.innerText)||'').split('\n').join(' ').split('\t').join(' ').replace(/ +/g,' ').trim();}
+function teks(e){return ((e&&e.innerText)||'').split('\n').join(' ').split('\t').join(' ').replace(/ +/g,' ').trim().replace(/MINGGU([0-9])/g,'MINGGU $1');}
 function cariAwalan(awalan,maks){var els=[].slice.call(document.querySelectorAll('button,div,a')).filter(function(e){var t=teks(e);return e.offsetParent&&t.length<maks&&t.toUpperCase().indexOf(awalan.toUpperCase())===0;});els.sort(function(a,b){return teks(a).length-teks(b).length;});return els[0]||null;}
 function tunggu(fn,had){return new Promise(function(res){var t=Date.now();var iv=setInterval(function(){var v=null;try{v=fn();}catch(e){}if(v||Date.now()-t>had){clearInterval(iv);res(v||null);}},300);});}
 function klik(e){abaikan=true;e.click();abaikan=false;}
