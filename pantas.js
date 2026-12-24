@@ -55,7 +55,7 @@ function pulihPilihan(){
    }
    if(p.minggu){
      var kadMinggu=await tunggu(function(){var rx=new RegExp('^'+p.minggu+'(\D|$)','i');var els=[].slice.call(document.querySelectorAll('button,div,a')).filter(function(e){return e.offsetParent&&rx.test(teksEl(e))&&teksEl(e).length<80;});els.sort(function(a,b){return teksEl(a).length-teksEl(b).length;});return els[0]||null;},30000);
-     if(kadMinggu&&!gerakPengguna){kadMinggu.click();}
+     if(kadMinggu&&!gerakPengguna){window.__erphAbaikanKlik=true;kadMinggu.click();window.__erphAbaikanKlik=false;}
      else if(!kadMinggu){simpanPilihan({minggu:'',cikgu:''});try{localStorage.setItem(kunciPilihan(),JSON.stringify({kumpulan:p.kumpulan||'',masa:Date.now()}));}catch(e){}}
    }
    if(p.cikgu){
@@ -67,7 +67,7 @@ function pulihPilihan(){
 }
 /* Rekod pilihan bila pengguna klik kad kumpulan / minggu / cikgu. */
 document.addEventListener('click',function(ev){
- if(ev.isTrusted===false)return;
+ if(window.__erphAbaikanKlik)return;
  var el=ev.target,naik=0;
  while(el&&naik<6){var t=teksEl(el);
    if(t&&t.length<180){
