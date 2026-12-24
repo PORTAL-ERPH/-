@@ -54,7 +54,7 @@ function pulihPilihan(){
      if(ada&&ada!==true&&typeof activeGroup!=='undefined'&&activeGroup!==p.kumpulan)selectGroup(p.kumpulan);
    }
    if(p.minggu){
-     var kadMinggu=await tunggu(function(){return cariKlik(p.minggu,true)||cariKlik(p.minggu,false);},30000);
+     var kadMinggu=await tunggu(function(){var rx=new RegExp('^'+p.minggu+'(\D|$)','i');var els=[].slice.call(document.querySelectorAll('button,div,a')).filter(function(e){return e.offsetParent&&rx.test(teksEl(e))&&teksEl(e).length<80;});els.sort(function(a,b){return teksEl(a).length-teksEl(b).length;});return els[0]||null;},30000);
      if(kadMinggu&&!gerakPengguna){kadMinggu.click();}
      else if(!kadMinggu){simpanPilihan({minggu:'',cikgu:''});try{localStorage.setItem(kunciPilihan(),JSON.stringify({kumpulan:p.kumpulan||'',masa:Date.now()}));}catch(e){}}
    }
