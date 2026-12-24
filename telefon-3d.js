@@ -41,10 +41,10 @@
     '#adminTeacherGrid>div.t3d-perlu{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 45%,#fdba74 100%)!important;border-color:#c2410c!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
     '#adminTeacherGrid>div.t3d-tiada{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 50%,#b6c6da 100%)!important;border-color:#64748b!important;border-bottom-color:#475569!important}',
     '#adminTeacherGrid>div.t3d-sudah{background:linear-gradient(180deg,#f0fdf4 0%,#bbf7d0 50%,#6ee7a0 100%)!important;border-color:#15803d!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
-    '.t3d-badge{display:inline-block!important;padding:5px 11px!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.4px;white-space:nowrap}',
-    '.t3d-badge-perlu{background:linear-gradient(180deg,#f97316,#dc2626)!important;box-shadow:0 4px 0 #991b1b,0 8px 14px rgba(220,38,38,.4)}',
-    '.t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
-    '.t3d-badge-sudah{background:linear-gradient(180deg,#22c55e,#15803d)!important;box-shadow:0 4px 0 #14532d,0 8px 14px rgba(22,163,74,.4)}',
+    '#adminTeacherGrid .t3d-badge{display:inline-block!important;padding:5px 11px!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.4px;white-space:nowrap}',
+    '#adminTeacherGrid .t3d-badge-perlu{background:linear-gradient(180deg,#f97316,#dc2626)!important;box-shadow:0 4px 0 #991b1b,0 8px 14px rgba(220,38,38,.4)}',
+    '#adminTeacherGrid .t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
+    '#adminTeacherGrid .t3d-badge-sudah{background:linear-gradient(180deg,#22c55e,#15803d)!important;box-shadow:0 4px 0 #14532d,0 8px 14px rgba(22,163,74,.4)}',
     /* Butang POSTER SEKOLAH terapung: kecil, tidak tutup kad/folder */
     '#btnPosterSekolah{left:10px!important;right:auto!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;font-weight:900!important;border-radius:999px!important;max-width:44vw!important;opacity:.96}',
     '}'
