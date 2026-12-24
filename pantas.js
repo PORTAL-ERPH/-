@@ -89,10 +89,10 @@ function butangTukar(){
 }
 /* Thumbnail & imej: lazy load, jangan sekat paparan utama. */
 function lazyImej(){document.querySelectorAll('img:not([loading])').forEach(function(img){img.loading='lazy';img.decoding='async';});}
-document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.documentElement.classList.add('erph-ready');var m=document.getElementById('erph-loading');if(m){m.style.cssText+=';height:56px!important;min-height:56px!important;bottom:auto!important;opacity:.92';}},900);
+function mulaPantas(){setTimeout(function(){document.documentElement.classList.add('erph-ready');var m=document.getElementById('erph-loading');if(m){m.style.cssText+=';height:56px!important;min-height:56px!important;bottom:auto!important;opacity:.92';}},900);
  setTimeout(pulihPilihan,1200);setTimeout(pulihPilihan,5000);setTimeout(pulihPilihan,11000);setTimeout(butangTukar,2500);setInterval(function(){try{var t=document.body.innerText;localStorage.setItem('erphDebugPilihan',JSON.stringify({gerak:gerakPengguna,adaFolder:/FOLDER GURU/.test(t),adaFail:/FAIL:/.test(t)}));if(!gerakPengguna)return;var m=t.match(/FOLDER GURU[^0-9]{0,30}MINGGU\s*(\d+)/i);if(m)simpanPilihan({minggu:'MINGGU '+m[1]});var f=t.match(/FAIL:\s*([^
 ]+?)\s+MINGGU\s*(\d+)/i);if(f)simpanPilihan({cikgu:f[1].trim().toLowerCase(),minggu:'MINGGU '+f[2]});}catch(e){}},1000);lazyImej();
  try{new MutationObserver(function(){lazyImej();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 });
-window.__erphPantas={pulih:pulihPilihan,pilihan:bacaPilihan};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mulaPantas);else mulaPantas();window.__erphPantas={pulih:pulihPilihan,pilihan:bacaPilihan};
 })();
