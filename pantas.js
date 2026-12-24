@@ -39,7 +39,7 @@ window.fetch=function(input,init){
 /* ---------- Simpan & pulih pilihan terakhir ---------- */
 function kunciPilihan(){return 'erphPilihan1_'+kodSekolah()+'_'+akaunSemasa();}
 function bacaPilihan(){try{return JSON.parse(localStorage.getItem(kunciPilihan())||'null');}catch(e){return null;}}
-function simpanPilihan(patch){try{var p=bacaPilihan()||{};Object.keys(patch).forEach(function(k){if(patch[k])p[k]=patch[k];});p.masa=Date.now();localStorage.setItem(kunciPilihan(),JSON.stringify(p));}catch(e){}}
+function simpanPilihan(patch){try{var p=bacaPilihan()||{};Object.keys(patch).forEach(function(k){if(patch[k])p[k]=patch[k];else delete p[k];});p.masa=Date.now();localStorage.setItem(kunciPilihan(),JSON.stringify(p));}catch(e){}}
 function teksEl(el){return el?(el.innerText||el.textContent||'').trim():'';}
 function cariKlik(teks,tepat){var els=[].slice.call(document.querySelectorAll('button,div,a'));var calon=els.filter(function(e){if(!e.offsetParent)return false;var t=teksEl(e);return tepat?t===teks:t.indexOf(teks)===0;});calon.sort(function(a,b){return teksEl(a).length-teksEl(b).length;});return calon[0]||null;}
 function tunggu(fn,had){return new Promise(function(res){var t=Date.now();var iv=setInterval(function(){var v=null;try{v=fn();}catch(e){}if(v||Date.now()-t>had){clearInterval(iv);res(v||null);}},250);});}
@@ -90,7 +90,7 @@ function butangTukar(){
 /* Thumbnail & imej: lazy load, jangan sekat paparan utama. */
 function lazyImej(){document.querySelectorAll('img:not([loading])').forEach(function(img){img.loading='lazy';img.decoding='async';});}
 document.addEventListener('DOMContentLoaded',function(){
- setTimeout(pulihPilihan,1200);setTimeout(butangTukar,2500);lazyImej();
+ setTimeout(pulihPilihan,1200);setTimeout(pulihPilihan,5000);setTimeout(pulihPilihan,11000);setTimeout(butangTukar,2500);lazyImej();
  try{new MutationObserver(function(){lazyImej();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 });
 window.__erphPantas={pulih:pulihPilihan,pilihan:bacaPilihan};
