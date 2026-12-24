@@ -2,14 +2,14 @@
 (function(){
 var seg=location.pathname.split('/').filter(Boolean);
 var kod=(seg[0]&&seg[0]!=='-')?seg[0].toUpperCase():'';
-if(kod!=='DBA8012')return;
+if(!kod)return;
 var mula=Date.now();
-function adaSesi(){try{return !!(localStorage.getItem('erphSesi_DBA8012')||localStorage.getItem('erphSesi'));}catch(e){return false;}}
+function adaSesi(){try{return !!(localStorage.getItem('erphSesi_'+kod)||localStorage.getItem('erphSesi'));}catch(e){return false;}}
 var CACHE={getSchoolInfo:120000,getWeeks:60000,getAllGroups:60000,getMyGroups:60000,getAdminSubmissionsData:30000,getTeacherFiles:30000,getPublicLeaderboard:120000,getPublicMatrix:120000,getLeaderboard:120000};
 var BERAT={getPublicLeaderboard:1,getPublicMatrix:1,getPublicChecklist:1,getGlobalStats:1,getAnalisisLaporan:1,getLeaderboard:1};
 var TULIS=/save|update|delete|upload|submit|set|add|create|rate|beri|hantar|padam|kemas|login|logout|register|tukar|jana|google|auth|verify/i;
 var asal=window.fetch.bind(window);
-function kunci(a,p){var o={};Object.keys(p||{}).sort().forEach(function(k){if(!/token|password|kata|auth|session/i.test(k))o[k]=p[k];});return 'erphLaju1_'+a+'_'+JSON.stringify(o);}
+function kunci(a,p){var o={};Object.keys(p||{}).sort().forEach(function(k){if(!/token|password|kata|auth|session/i.test(k))o[k]=p[k];});return 'erphLaju1_'+kod+'_'+a+'_'+JSON.stringify(o);}
 function baca(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.d?v:null;}catch(e){return null;}}
 function simpan(k,t){try{if(t&&t.length<1200000)localStorage.setItem(k,JSON.stringify({t:Date.now(),d:t}));}catch(e){}}
 function respons(t){return new Response(t,{status:200,headers:{'Content-Type':'application/json'}});}
