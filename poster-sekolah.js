@@ -16,7 +16,7 @@
   var pdf = '/-/' + asas + '.pdf?v=20261224-3';
   var css = document.createElement('style');
   css.textContent =
-    '#btnPosterSekolah{position:fixed;left:14px;bottom:14px;z-index:9998;background:#facc15;color:#0b1e3a;border:3px solid #0b1e3a;border-radius:999px;padding:12px 20px;font:800 15px system-ui,Arial,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
+    '#btnPosterSekolah{position:static;display:inline-block;margin:4px;background:#facc15;color:#0b1e3a;border:3px solid #0b1e3a;border-radius:999px;padding:12px 20px;font:800 15px system-ui,Arial,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
     '#btnPosterSekolah:hover,#btnPosterSekolah:focus-visible{background:#fff;color:#0b1e3a;outline:3px solid #facc15}' +
     '#posterSekolahModal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(4,12,28,.88);padding:14px}' +
     '#posterSekolahModal.buka{display:flex}' +
@@ -28,7 +28,7 @@
     '.poster-png{background:#0b1e3a;color:#fff;border:2px solid #0b1e3a}' +
     '.poster-pdf{background:#b91c1c;color:#fff;border:2px solid #b91c1c}' +
     '.poster-tutup{background:#fff;color:#0b1e3a;border:2px solid #0b1e3a}' +
-    '@media(max-width:560px){#btnPosterSekolah{left:10px;bottom:10px;padding:11px 16px;font-size:14px}.poster-kotak{padding:10px}}';
+    '@media(max-width:560px){#btnPosterSekolah{padding:11px 16px;font-size:14px}.poster-kotak{padding:10px}}';
   document.head.appendChild(css);
   var btn = document.createElement('button');
   btn.id = 'btnPosterSekolah';
@@ -54,6 +54,6 @@
   modal.querySelector('.poster-tutup').addEventListener('click', tutup);
   modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('buka')) tutup(); });
-  document.body.appendChild(btn);
+  setInterval(function(){var nav=document.querySelector('nav[aria-label="Bantuan dan maklumat"]');if(nav&&btn.parentElement!==nav)nav.appendChild(btn);else if(!nav&&!btn.parentElement)document.body.appendChild(btn);},400);
   document.body.appendChild(modal);
 })();
