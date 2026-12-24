@@ -264,3 +264,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', proses);
   else proses();
 })();
+
+/* Folder pelbagai telefon: label dropdown kekal nama penuh (cth RPT). */
+(function () {
+  'use strict';
+  document.addEventListener('click', function (e) {
+    if (!window.matchMedia('(max-width: 640px)').matches) return;
+    var card = e.target.closest && e.target.closest('#weekList>div.t3d-folder-card,#adminWeekList>div.t3d-folder-card');
+    if (!card || !card.parentElement || !card.parentElement._t3dBtn) return;
+    var clone = card.cloneNode(true);
+    clone.querySelectorAll('.minggu-status').forEach(function (n) { n.remove(); });
+    var name = clone.textContent.replace(/\s+/g, ' ').trim();
+    if (!name) return;
+    var btn = card.parentElement._t3dBtn;
+    setTimeout(function () {
+      var label = btn.querySelector('.t3d-label');
+      if (label) label.textContent = '\uD83D\uDCC5 ' + name + ' \u2713';
+    }, 0);
+  });
+})();
