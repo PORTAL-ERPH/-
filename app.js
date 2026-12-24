@@ -707,7 +707,7 @@ const SECURE_CORE = {
         }
         function namaMingguSah(nama) {
             const n = normalNamaMinggu(nama);
-            return /^MINGGU [1-9]\d*$/.test(n) || n === 'MAKLUMAT UTAMA';
+            return /^MINGGU [1-9]\d*$/.test(n) || (n === 'RPT' || n === 'MAKLUMAT UTAMA');
         }
 
 
@@ -1762,7 +1762,7 @@ const SECURE_CORE = {
                     const cont = document.getElementById('adminWeekList');
                     cont.innerHTML = weeks.length ? "" :
                         "<div class='kosong-mesra col-span-2'><b>Belum ada folder minggu untuk kumpulan ini.</b><br>" +
-                        "Tekan butang di bawah untuk cipta MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10 sekali gus." +
+                        "Tekan butang di bawah untuk cipta RPT dan MINGGU 1 hingga MINGGU 10 sekali gus." +
                         "<br><button type='button' class='butang-cipta-semua-folder' onclick='ciptaSemuaFolderMinggu()'>" +
                         "CIPTA SEMUA FOLDER MINGGU</button></div>";
                     weeks.forEach((wObj, idx) => {
