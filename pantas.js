@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var mula=Date.now(), gerakPengguna=false;
-['pointerdown','keydown','touchstart'].forEach(function(ev){addEventListener(ev,function(){gerakPengguna=true;},{capture:true,passive:true});});
+['pointerdown','keydown','touchstart','click'].forEach(function(ev){addEventListener(ev,function(){gerakPengguna=true;},{capture:true,passive:true});});
 function kodSekolah(){var seg=location.pathname.split('/').filter(Boolean);return (seg[0]&&seg[0]!=='-')?seg[0].toUpperCase():'UMUM';}
 function akaunSemasa(){try{var u=(typeof user!=='undefined')?user:null;if(u&&(u.username||u.email))return String(u.username||u.email).toLowerCase();}catch(e){}try{var s=JSON.parse(localStorage.getItem('erphSesi_'+kodSekolah())||localStorage.getItem('erphSesi')||'null');if(s&&(s.username||s.email))return String(s.username||s.email).toLowerCase();}catch(e){}return 'tetamu';}
 /* ---------- Cache bacaan (stale-while-revalidate) ---------- */
