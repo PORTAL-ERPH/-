@@ -1,0 +1,194 @@
+/* Portal eRPH - Paparan Telefon Kad 3D (telefon sahaja, <=640px)
+   Aliran: Pilih Kumpulan -> dropdown kad 3D Pilih Minggu/folder
+          -> dropdown/senarai kad 3D Nama Cikgu -> paparan RPH.
+   Komputer (>640px) kekal paparan sedia ada: semua peraturan di dalam
+   @media (max-width:640px) dan butang dropdown disembunyikan di komputer. */
+(function () {
+  'use strict';
+  if (window.__telefon3d) return;
+  window.__telefon3d = 1;
+  var mq = window.matchMedia('(max-width: 640px)');
+
+  var css = [
+    '.t3d-toggle,.t3d-own-wrap{display:none}',
+    '@media (max-width:640px){',
+    'body{padding-bottom:92px!important}',
+    /* Butang dropdown besar mesra jari, timbul kuat */
+    '.t3d-toggle{display:flex!important;align-items:center;gap:10px;width:100%;min-height:66px;margin:16px 0 14px;padding:14px 18px;position:relative;overflow:hidden;cursor:pointer;text-align:left;color:#fff!important;font-size:17px;font-weight:900;letter-spacing:.4px;line-height:1.25;background:linear-gradient(180deg,#60a5fa 0%,#2563eb 45%,#1d4ed8 100%)!important;border:3px solid #0b3d91!important;border-bottom:9px solid #082f6b!important;border-radius:20px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -12px 20px rgba(8,47,107,.35),0 9px 0 rgba(8,47,107,.45),0 20px 30px rgba(8,47,107,.35)!important}',
+    '.t3d-toggle::after{content:"";position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}',
+    '.t3d-toggle:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.85),0 3px 0 rgba(8,47,107,.45),0 10px 18px rgba(8,47,107,.3)!important}',
+    '.t3d-chev{margin-left:auto;font-size:24px;line-height:1;transition:transform .25s}',
+    '.t3d-toggle[aria-expanded="true"] .t3d-chev{transform:rotate(180deg)}',
+    '.t3d-label{position:relative;z-index:1;overflow-wrap:anywhere}',
+    /* Dropdown: tertutup secara lalai, terbuka bila .t3d-open */
+    '.t3d-dd{display:none!important}',
+    '.t3d-dd.t3d-open{display:grid!important;gap:14px!important;width:100%!important}',
+    '#weekList.t3d-dd.t3d-open,#adminWeekList.t3d-dd.t3d-open{grid-template-columns:1fr 1fr!important}',
+    '#adminTeacherGrid.t3d-dd.t3d-open,.t3d-own-list.t3d-dd.t3d-open{grid-template-columns:1fr!important}',
+    /* Kad 3D timbul kuat: kumpulan, minggu/folder, nama cikgu */
+    '.kad-pilih-kumpulan,#weekList>*,#adminWeekList>*,#adminTeacherGrid>*,.t3d-own-card{position:relative;min-height:76px!important;padding:16px!important;color:#082f6b!important;background:linear-gradient(180deg,#ffffff 0%,#eaf4ff 45%,#c7e0ff 100%)!important;border:3px solid rgba(11,61,145,.6)!important;border-bottom:9px solid rgba(11,61,145,.85)!important;border-radius:20px!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(37,99,235,.22),0 9px 0 rgba(8,47,107,.35),0 20px 30px rgba(8,47,107,.3)!important}',
+    '.kad-pilih-kumpulan:active,#weekList>*:active,#adminWeekList>*:active,#adminTeacherGrid>*:active,.t3d-own-card:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff,0 3px 0 rgba(8,47,107,.35),0 10px 18px rgba(8,47,107,.28)!important}',
+    '.kad-pilih-kumpulan{width:100%!important;margin-bottom:14px!important}',
+    '#adminTeacherGrid>*{display:flex!important;align-items:center;gap:12px;text-align:left}',
+    '#adminTeacherGrid h4,#weekList *,#adminWeekList *{color:#082f6b!important}',
+    '#adminTeacherGrid h4{font-size:17px!important;font-weight:900!important;line-height:1.3!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}',
+    '.t3d-own-card{display:flex;align-items:center;gap:12px;width:100%;cursor:pointer;text-align:left;font-size:17px;font-weight:900;line-height:1.3}',
+    '.t3d-own-wrap{display:none}',
+    '.t3d-own-wrap.t3d-ready{display:block}',
+    /* RPH guru biasa hanya keluar selepas minggu + nama sendiri dipilih */
+    '#teacherFilesArea.t3d-gated:not(.t3d-show){display:none!important}',
+    /* Status kad cikgu: warna jelas */
+    '#adminTeacherGrid>.t3d-perlu{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 45%,#fdba74 100%)!important;border-color:#c2410c!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
+    '#adminTeacherGrid>.t3d-tiada{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 50%,#b6c6da 100%)!important;border-color:#64748b!important;border-bottom-color:#475569!important}',
+    '#adminTeacherGrid>.t3d-sudah{background:linear-gradient(180deg,#f0fdf4 0%,#bbf7d0 50%,#6ee7a0 100%)!important;border-color:#15803d!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
+    '.t3d-badge{display:inline-block!important;padding:5px 11px!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.4px;white-space:nowrap}',
+    '.t3d-badge-perlu{background:linear-gradient(180deg,#f97316,#dc2626)!important;box-shadow:0 4px 0 #991b1b,0 8px 14px rgba(220,38,38,.4)}',
+    '.t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
+    '.t3d-badge-sudah{background:linear-gradient(180deg,#22c55e,#15803d)!important;box-shadow:0 4px 0 #14532d,0 8px 14px rgba(22,163,74,.4)}',
+    /* Butang POSTER SEKOLAH terapung: kecil, tidak tutup kad/folder */
+    '.poster-sekolah-float{left:10px!important;right:auto!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;font-weight:900!important;border-radius:999px!important;max-width:44vw!important;opacity:.96}',
+    '}'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.id = 'telefon-3d-css';
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function $(id) { return document.getElementById(id); }
+  function setOpen(box, open) {
+    if (!box) return;
+    box.classList.toggle('t3d-open', !!open);
+    if (box._t3dBtn) box._t3dBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function setLabel(box, text) {
+    if (box && box._t3dBtn) box._t3dBtn.querySelector('.t3d-label').textContent = text;
+  }
+  function makeToggle(box, label, openDefault) {
+    if (!box || box._t3dBtn) return box;
+    box.classList.add('t3d-dd');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 't3d-toggle';
+    btn.setAttribute('aria-expanded', openDefault ? 'true' : 'false');
+    btn.innerHTML = '<span class="t3d-label"></span><span class="t3d-chev">\u25BC</span>';
+    btn.querySelector('.t3d-label').textContent = label;
+    box.parentNode.insertBefore(btn, box);
+    box._t3dBtn = btn;
+    btn.addEventListener('click', function () {
+      setOpen(box, !box.classList.contains('t3d-open'));
+    });
+    setOpen(box, !!openDefault);
+    return box;
+  }
+  function ownName() {
+    var s = document.querySelector('[aria-label^="Sesi masih log masuk sebagai"]');
+    if (s) {
+      var m = s.getAttribute('aria-label').match(/sebagai\s+(.+?)\s*\(/);
+      if (m) return m[1];
+    }
+    return 'RPH SAYA';
+  }
+
+  var weekGuru, weekAdmin, gridCikgu, ownWrap, ownList, ownCard;
+  function init() {
+    weekGuru = makeToggle($('weekList'), '\uD83D\uDCC5 PILIH MINGGU', false);
+    weekAdmin = makeToggle($('adminWeekList'), '\uD83D\uDCC5 PILIH MINGGU / FOLDER', false);
+    gridCikgu = makeToggle($('adminTeacherGrid'), '\uD83D\uDC69\u200D\uD83C\uDFEB PILIH NAMA CIKGU', true);
+    var area = $('teacherFilesArea');
+    if (area) area.classList.add('t3d-gated');
+    if (weekGuru && !ownWrap) {
+      ownWrap = document.createElement('div');
+      ownWrap.className = 't3d-own-wrap';
+      ownList = document.createElement('div');
+      ownList.className = 't3d-own-list';
+      ownCard = document.createElement('button');
+      ownCard.type = 'button';
+      ownCard.className = 't3d-own-card';
+      ownCard.innerHTML = '<span style="font-size:26px">\uD83D\uDCC1</span><span class="t3d-own-name">RPH SAYA</span>';
+      ownList.appendChild(ownCard);
+      ownWrap.appendChild(ownList);
+      weekGuru.parentNode.insertBefore(ownWrap, weekGuru.nextSibling);
+      makeToggle(ownList, '\uD83D\uDC69\u200D\uD83C\uDFEB PILIH NAMA CIKGU', true);
+      ownCard.addEventListener('click', function () {
+        if (!mq.matches) return;
+        var a = $('teacherFilesArea');
+        if (a) { a.classList.add('t3d-show'); a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        setLabel(ownList, '\uD83D\uDC69\u200D\uD83C\uDFEB ' + ownName());
+        setOpen(ownList, false);
+      });
+    }
+    scan();
+  }
+
+  function scan() {
+    if (ownCard) ownCard.querySelector('.t3d-own-name').textContent = ownName();
+    var grid = $('adminTeacherGrid');
+    if (!grid) return;
+    Array.prototype.forEach.call(grid.children, function (card) {
+      var txt = card.textContent || '';
+      var status = /PERLU SEMAKAN/.test(txt) ? 'perlu'
+        : /SUDAH DICERAP|SELESAI/.test(txt) ? 'sudah'
+        : /TIADA FAIL/.test(txt) ? 'tiada' : '';
+      card.classList.remove('t3d-perlu', 't3d-tiada', 't3d-sudah');
+      if (status) card.classList.add('t3d-' + status);
+      Array.prototype.forEach.call(card.querySelectorAll('*'), function (n) {
+        if (n.children.length) return;
+        var t = (n.textContent || '').trim();
+        if (t === 'PERLU SEMAKAN' || t === 'TIADA FAIL' || t === 'SELESAI' || t === '\u2B50 SUDAH DICERAP') {
+          n.classList.add('t3d-badge', 't3d-badge-' + status);
+          if (mq.matches && t === 'SELESAI') n.textContent = '\u2B50 SUDAH DICERAP';
+          if (!mq.matches && t === '\u2B50 SUDAH DICERAP') n.textContent = 'SELESAI';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!mq.matches) return;
+    var t = e.target;
+    if (t.closest('.kad-pilih-kumpulan')) {
+      setLabel(weekGuru, '\uD83D\uDCC5 PILIH MINGGU'); setOpen(weekGuru, false);
+      setLabel(weekAdmin, '\uD83D\uDCC5 PILIH MINGGU / FOLDER'); setOpen(weekAdmin, false);
+      if (ownWrap) ownWrap.classList.remove('t3d-ready');
+      var a0 = $('teacherFilesArea'); if (a0) a0.classList.remove('t3d-show');
+      return;
+    }
+    var wg = t.closest('#weekList > *');
+    if (wg) {
+      var nameG = (wg.textContent || '').trim().split('\n')[0].trim();
+      setLabel(weekGuru, '\uD83D\uDCC5 ' + nameG + ' \u2713');
+      setOpen(weekGuru, false);
+      if (ownWrap) ownWrap.classList.add('t3d-ready');
+      setLabel(ownList, '\uD83D\uDC69\u200D\uD83C\uDFEB PILIH NAMA CIKGU');
+      setOpen(ownList, true);
+      var a1 = $('teacherFilesArea'); if (a1) a1.classList.remove('t3d-show');
+      scan();
+      return;
+    }
+    var wa = t.closest('#adminWeekList > *');
+    if (wa) {
+      var nameA = (wa.textContent || '').trim().split('\n')[0].trim();
+      setLabel(weekAdmin, '\uD83D\uDCC5 ' + nameA + ' \u2713');
+      setOpen(weekAdmin, false);
+      setLabel(gridCikgu, '\uD83D\uDC69\u200D\uD83C\uDFEB PILIH NAMA CIKGU');
+      setOpen(gridCikgu, true);
+      setTimeout(scan, 600);
+      return;
+    }
+    var tc = t.closest('#adminTeacherGrid > *');
+    if (tc) {
+      var h = tc.querySelector('h4');
+      setLabel(gridCikgu, '\uD83D\uDC69\u200D\uD83C\uDFEB ' + (h ? h.textContent.trim() : 'NAMA CIKGU'));
+      setOpen(gridCikgu, false);
+    }
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  var timer = null;
+  new MutationObserver(function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { init(); scan(); }, 250);
+  }).observe(document.body, { childList: true, subtree: true });
+  if (mq.addEventListener) mq.addEventListener('change', scan);
+})();
