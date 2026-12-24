@@ -21,8 +21,8 @@
     '.t3d-toggle[aria-expanded="true"] .t3d-chev{transform:rotate(180deg)}',
     '.t3d-label{position:relative;z-index:1;overflow-wrap:anywhere}',
     /* Dropdown: tertutup secara lalai, terbuka bila .t3d-open */
-    '.t3d-dd{display:none!important}',
-    '.t3d-dd.t3d-open{display:grid!important;gap:14px!important;width:100%!important}',
+    '#weekList.t3d-dd:not(.t3d-open),#adminWeekList.t3d-dd:not(.t3d-open),#adminTeacherGrid.t3d-dd:not(.t3d-open),.t3d-own-list.t3d-dd:not(.t3d-open){display:none!important}',
+    '#weekList.t3d-dd.t3d-open,#adminWeekList.t3d-dd.t3d-open,#adminTeacherGrid.t3d-dd.t3d-open,.t3d-own-list.t3d-dd.t3d-open{display:grid!important;gap:14px!important;width:100%!important}',
     '#weekList.t3d-dd.t3d-open,#adminWeekList.t3d-dd.t3d-open{grid-template-columns:1fr 1fr!important}',
     '#adminTeacherGrid.t3d-dd.t3d-open,.t3d-own-list.t3d-dd.t3d-open{grid-template-columns:1fr!important}',
     /* Kad 3D timbul kuat: kumpulan, minggu/folder, nama cikgu */
