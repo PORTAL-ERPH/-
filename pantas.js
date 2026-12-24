@@ -67,7 +67,7 @@ function pulihPilihan(){
 }
 /* Rekod pilihan bila pengguna klik kad kumpulan / minggu / cikgu. */
 document.addEventListener('click',function(ev){
- if(memulih)return;
+ if(ev.isTrusted===false)return;
  var el=ev.target,naik=0;
  while(el&&naik<6){var t=teksEl(el);
    if(t&&t.length<180){
