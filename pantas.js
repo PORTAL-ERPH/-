@@ -21,7 +21,7 @@ window.fetch=function(input,init){
  var payload=null,action='';
  try{if(init&&typeof init.body==='string'){payload=JSON.parse(init.body);action=payload.action||'';}}catch(e){}
  if(!action)return fetchAsal(input,init);
- if(TULIS.test(action))luputCacheData();
+ if(TULIS.test(action))luputCacheData();try{if(gerakPengguna&&payload&&payload.week&&(action==='getAdminSubmissionsData'||action==='getTeacherFiles'))simpanPilihan({kumpulan:payload.group||'',minggu:String(payload.week).toUpperCase(),cikgu:action==='getTeacherFiles'?(payload.userName||''):''});}catch(e){}
  var ttl=TTL[action];
  if(!ttl){
    /* Data berat bukan pilihan utama: jangan sekat pembukaan portal. */
