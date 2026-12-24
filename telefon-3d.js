@@ -135,7 +135,7 @@
         if (n.querySelector && n.querySelector('h4')) return;
         var t = (n.textContent || '').trim();
         if ((t.length < 26 && /(PERLU SEMAKAN|TIADA FAIL|SELESAI)$/.test(t)) || t === '\u2B50 SUDAH DICERAP') {
-          n.classList.add('t3d-badge', 't3d-badge-' + status);
+          n.classList.add('t3d-badge', 't3d-badge-' + status); if (mq.matches && n.style) { var bg = status === 'perlu' ? 'linear-gradient(180deg,#f97316,#dc2626)' : status === 'sudah' ? 'linear-gradient(180deg,#22c55e,#15803d)' : 'linear-gradient(180deg,#94a3b8,#475569)'; n.style.setProperty('background', bg, 'important'); n.style.setProperty('color', '#fff', 'important'); n.style.setProperty('display', 'inline-block', 'important'); n.style.setProperty('padding', '5px 11px', 'important'); n.style.setProperty('border-radius', '999px', 'important'); n.style.setProperty('font-size', '12px', 'important'); n.style.setProperty('font-weight', '900', 'important'); }
           if (mq.matches && /SELESAI$/.test(t)) n.textContent = '\u2B50 SUDAH DICERAP';
           if (!mq.matches && t === '\u2B50 SUDAH DICERAP') n.textContent = 'SELESAI';
         }
