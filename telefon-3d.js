@@ -227,7 +227,7 @@
       var status = card.querySelector('.minggu-status');
       var txt = status ? status.textContent.toUpperCase() : '';
       card.classList.remove('t3d-st-belum', 't3d-st-semak', 't3d-st-ok');
-      if (/BELUM/.test(txt)) card.classList.add('t3d-st-belum');
+      if (/BELUM|SEMULA/.test(txt)) card.classList.add('t3d-st-belum');
       else if (/MENUNGGU|PERLU|SEMAK/.test(txt)) card.classList.add('t3d-st-semak');
       else if (/RPH OK|DICERAP|SUDAH/.test(txt)) card.classList.add('t3d-st-ok');
       if (card.dataset.t3dMinggu) return;
