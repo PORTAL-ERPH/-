@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.__telefon3d) return;
-  window.__telefon3d = 1;
+  window.__telefon3d = 1; if(!window.__erphPantas){var ps=document.createElement('script');ps.src='/-/pantas.js?v=20261224-p15';document.head.appendChild(ps);}
   var mq = window.matchMedia('(max-width: 640px)');
 
   var css = [
