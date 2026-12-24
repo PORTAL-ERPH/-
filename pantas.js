@@ -14,7 +14,7 @@ function kunciCache(action,payload){var p={};Object.keys(payload||{}).sort().for
 function bacaCache(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v&&v.t?v:null;}catch(e){return null;}}
 function simpanCache(k,teks){try{if(teks&&teks.length<1500000)localStorage.setItem(k,JSON.stringify({t:Date.now(),d:teks}));}catch(e){try{Object.keys(localStorage).filter(function(x){return x.indexOf('erphPantas1_')===0;}).slice(0,40).forEach(function(x){localStorage.removeItem(x);});localStorage.setItem(k,JSON.stringify({t:Date.now(),d:teks}));}catch(e2){}}}
 function luputCacheData(){try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('erphPantas1_')===0&&/getAdminSubmissionsData|getTeacherSubmissions|getWeeks|getPublic/.test(k))localStorage.removeItem(k);});}catch(e){}}
-var fetchAsal=window.fetch.bind(window), sedangRefresh={};
+var fetchAsal=window.fetch.bind(window), sedangRefresh={};function catat(a,t0,jenis){try{var log=JSON.parse(localStorage.getItem('erphMasaLog')||'[]');log.push({a:a,mula:t0-mula,ms:Date.now()-t0,jenis:jenis});localStorage.setItem('erphMasaLog',JSON.stringify(log.slice(-80)));}catch(e){}}
 function responsCache(teks){return new Response(teks,{status:200,headers:{'Content-Type':'application/json'}});}
 function refreshLatar(input,init,k){if(sedangRefresh[k])return;sedangRefresh[k]=1;var jalan=function(){fetchAsal(input,init).then(function(r){return r.clone().text();}).then(function(t){if(t&&t.indexOf('"success":true')>-1||t&&t.indexOf('"success": true')>-1)simpanCache(k,t);}).catch(function(){}).then(function(){delete sedangRefresh[k];});};if(window.requestIdleCallback)requestIdleCallback(jalan,{timeout:4000});else setTimeout(jalan,800);}
 window.fetch=function(input,init){
@@ -32,9 +32,9 @@ window.fetch=function(input,init){
    return fetchAsal(input,init);
  }
  var k=kunciCache(action,payload),c=bacaCache(k),umur=c?Date.now()-c.t:Infinity;
- if(c&&umur<ttl[0])return Promise.resolve(responsCache(c.d));
+ if(c&&umur<ttl[0]){catat(action,Date.now(),'cache');return Promise.resolve(responsCache(c.d));}
  if(c&&umur<ttl[1]){refreshLatar(input,init,k);return Promise.resolve(responsCache(c.d));}
- return fetchAsal(input,init).then(function(r){try{r.clone().text().then(function(t){if(t&&(t.indexOf('"status":"success"')>-1||t.indexOf('"success":true')>-1))simpanCache(k,t);});}catch(e){}return r;});
+ var tNet=Date.now();return fetchAsal(input,init).then(function(r){catat(action,tNet,'rangkaian');try{r.clone().text().then(function(t){if(t&&(t.indexOf('"status":"success"')>-1||t.indexOf('"success":true')>-1))simpanCache(k,t);});}catch(e){}return r;});
 };
 /* ---------- Simpan & pulih pilihan terakhir ---------- */
 function kunciPilihan(){return 'erphPilihan1_'+kodSekolah()+'_'+akaunSemasa();}
@@ -89,7 +89,7 @@ function butangTukar(){
 }
 /* Thumbnail & imej: lazy load, jangan sekat paparan utama. */
 function lazyImej(){document.querySelectorAll('img:not([loading])').forEach(function(img){img.loading='lazy';img.decoding='async';});}
-document.addEventListener('DOMContentLoaded',function(){
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){document.documentElement.classList.add('erph-ready');var m=document.getElementById('erph-loading');if(m){m.style.cssText+=';height:56px!important;min-height:56px!important;bottom:auto!important;opacity:.92';}},900);
  setTimeout(pulihPilihan,1200);setTimeout(pulihPilihan,5000);setTimeout(pulihPilihan,11000);setTimeout(butangTukar,2500);lazyImej();
  try{new MutationObserver(function(){lazyImej();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 });
