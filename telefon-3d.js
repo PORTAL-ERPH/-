@@ -46,7 +46,7 @@
     '.t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
     '.t3d-badge-sudah{background:linear-gradient(180deg,#22c55e,#15803d)!important;box-shadow:0 4px 0 #14532d,0 8px 14px rgba(22,163,74,.4)}',
     /* Butang POSTER SEKOLAH terapung: kecil, tidak tutup kad/folder */
-    '.poster-sekolah-float{left:10px!important;right:auto!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;font-weight:900!important;border-radius:999px!important;max-width:44vw!important;opacity:.96}',
+    '#btnPosterSekolah{left:10px!important;right:auto!important;bottom:10px!important;padding:8px 12px!important;font-size:11px!important;font-weight:900!important;border-radius:999px!important;max-width:44vw!important;opacity:.96}',
     '}'
   ].join('\n');
   var st = document.createElement('style');
