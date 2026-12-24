@@ -17,7 +17,7 @@ if(p.cikgu){var kc=await tunggu(function(){bukaDD('PILIH NAMA CIKGU');return car
 }catch(e){}memulih=false;}
 document.addEventListener('click',function(ev){if(abaikan)return;gerak=true;var el=ev.target,n=0;
 while(el&&n<6){var t=teks(el);if(t&&t.length<180){
-if(t.toUpperCase().indexOf('MINGGU ')===0){var no=parseInt(t.split(' ')[1],10);if(no){simpan({minggu:'MINGGU '+no,cikgu:''});return;}}
+var mm=t.toUpperCase().match(/MINGGU\s*([0-9]+)/);if(mm&&t.length<80){var no=parseInt(mm[1],10);if(no){simpan({minggu:'MINGGU '+no,cikgu:''});return;}}
 var kumpulan=['GURU BESAR','PENOLONG KANAN','KETUA PANITIA','GURU KELAS','PRASEKOLAH','PPKI','PEMULIHAN'];
 for(var i=0;i<kumpulan.length;i++){if(t.toUpperCase().indexOf(kumpulan[i])===0&&t.length<70){simpan({kumpulan:kumpulan[i],minggu:'',cikgu:''});return;}}
 }el=el.parentElement;n++;}
