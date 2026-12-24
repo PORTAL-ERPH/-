@@ -9,11 +9,11 @@ function teks(e){return ((e&&e.textContent)||'').split('\n').join(' ').split('\t
 function cariAwalan(awalan,maks){var els=[].slice.call(document.querySelectorAll('button,div,a,section,article,li,span')).filter(function(e){var t=teks(e);return t.length<maks&&t.toUpperCase().indexOf(awalan.toUpperCase())>-1;});els.sort(function(a,b){return teks(a).length-teks(b).length;});return els[0]||null;}
 function tunggu(fn,had){return new Promise(function(res){var t=Date.now();var iv=setInterval(function(){var v=null;try{v=fn();}catch(e){}if(v||Date.now()-t>had){clearInterval(iv);res(v||null);}},300);});}
 function klik(e){abaikan=true;e.click();abaikan=false;}
-function bukaDD(label){var dd=[].slice.call(document.querySelectorAll('button')).filter(function(b){return teks(b).toUpperCase().indexOf(label)>-1;})[0];if(dd&&dd.getAttribute('aria-expanded')!=='true')klik(dd);if(dd)dd.setAttribute('aria-expanded','true');[].slice.call(document.querySelectorAll('#weekList,#adminWeekList,#adminTeacherGrid,.t3d-own-list')).forEach(function(x){x.classList.add('t3d-open');});} 
+function cariKad(sel,needle){return [].slice.call(document.querySelectorAll(sel)).filter(function(e){var t=teks(e).toUpperCase();var i=t.indexOf(needle.toUpperCase());return i>-1&&!/^[0-9]/.test(t.slice(i+needle.length));})[0];}function bukaDD(label){var dd=[].slice.call(document.querySelectorAll('button')).filter(function(b){return teks(b).toUpperCase().indexOf(label)>-1;})[0];if(dd&&dd.getAttribute('aria-expanded')!=='true')klik(dd);if(dd)dd.setAttribute('aria-expanded','true');[].slice.call(document.querySelectorAll('#weekList,#adminWeekList,#adminTeacherGrid,.t3d-own-list')).forEach(function(x){x.classList.add('t3d-open');});} 
 async function pulih(){try{var p=baca();if(!p||!p.minggu||gerak||memulih)return;memulih=true;if(p.kumpulan&&typeof activeGroup!=='undefined'&&activeGroup!==p.kumpulan&&typeof selectGroup==='function'){await tunggu(function(){return document.body.innerText.indexOf('SENARAI FOLDER')>-1;},20000);if(activeGroup!==p.kumpulan)selectGroup(p.kumpulan);}
-var kad=await tunggu(function(){bukaDD('PILIH MINGGU');return cariAwalan(p.minggu+'✕',80)||cariAwalan(p.minggu+' ',80)||cariAwalan(p.minggu+'✓',80); ;},30000);
+var kad=await tunggu(function(){bukaDD('PILIH MINGGU');return cariKad('#adminWeekList>div,#weekList>div',p.minggu); ;},30000);
 if(kad)klik(kad);else if(!kad){memulih=false;return;}
-if(p.cikgu){var kc=await tunggu(function(){bukaDD('PILIH NAMA CIKGU');return cariAwalan(p.cikgu,180);},30000);if(kc)klik(kc);}
+if(p.cikgu){var kc=await tunggu(function(){bukaDD('PILIH NAMA CIKGU');return cariKad('#adminTeacherGrid>div',p.cikgu)||cariAwalan(p.cikgu,180);},30000);if(kc)klik(kc);}
 }catch(e){}memulih=false;}
 document.addEventListener('click',function(ev){if(abaikan)return;gerak=true;var el=ev.target,n=0;
 while(el&&n<6){var t=teks(el);if(t&&t.length<180){
