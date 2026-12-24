@@ -26,8 +26,8 @@
     '#weekList.t3d-dd.t3d-open,#adminWeekList.t3d-dd.t3d-open{grid-template-columns:1fr 1fr!important}',
     '#adminTeacherGrid.t3d-dd.t3d-open,.t3d-own-list.t3d-dd.t3d-open{grid-template-columns:1fr!important}',
     /* Kad 3D timbul kuat: kumpulan, minggu/folder, nama cikgu */
-    '.kad-pilih-kumpulan,#weekList>*,#adminWeekList>*,#adminTeacherGrid>*,.t3d-own-card{position:relative;min-height:76px!important;padding:16px!important;color:#082f6b!important;background:linear-gradient(180deg,#ffffff 0%,#eaf4ff 45%,#c7e0ff 100%)!important;border:3px solid rgba(11,61,145,.6)!important;border-bottom:9px solid rgba(11,61,145,.85)!important;border-radius:20px!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(37,99,235,.22),0 9px 0 rgba(8,47,107,.35),0 20px 30px rgba(8,47,107,.3)!important}',
-    '.kad-pilih-kumpulan:active,#weekList>*:active,#adminWeekList>*:active,#adminTeacherGrid>*:active,.t3d-own-card:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff,0 3px 0 rgba(8,47,107,.35),0 10px 18px rgba(8,47,107,.28)!important}',
+    '.kad-pilih-kumpulan,#weekList>div,#adminWeekList>div,#adminTeacherGrid>div,#groupListContainer>div,.t3d-own-card{position:relative;min-height:76px!important;padding:16px!important;color:#082f6b!important;background:linear-gradient(180deg,#ffffff 0%,#eaf4ff 45%,#c7e0ff 100%)!important;border:3px solid rgba(11,61,145,.6)!important;border-bottom:9px solid rgba(11,61,145,.85)!important;border-radius:20px!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(37,99,235,.22),0 9px 0 rgba(8,47,107,.35),0 20px 30px rgba(8,47,107,.3)!important}',
+    '.kad-pilih-kumpulan:active,#weekList>div:active,#adminWeekList>div:active,#adminTeacherGrid>div:active,.t3d-own-card:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff,0 3px 0 rgba(8,47,107,.35),0 10px 18px rgba(8,47,107,.28)!important}',
     '.kad-pilih-kumpulan{width:100%!important;margin-bottom:14px!important}',
     '#adminTeacherGrid>*{display:flex!important;align-items:center;gap:12px;text-align:left}',
     '#adminTeacherGrid h4,#weekList *,#adminWeekList *{color:#082f6b!important}',
@@ -38,9 +38,9 @@
     /* RPH guru biasa hanya keluar selepas minggu + nama sendiri dipilih */
     '#teacherFilesArea.t3d-gated:not(.t3d-show){display:none!important}',
     /* Status kad cikgu: warna jelas */
-    '#adminTeacherGrid>.t3d-perlu{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 45%,#fdba74 100%)!important;border-color:#c2410c!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
-    '#adminTeacherGrid>.t3d-tiada{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 50%,#b6c6da 100%)!important;border-color:#64748b!important;border-bottom-color:#475569!important}',
-    '#adminTeacherGrid>.t3d-sudah{background:linear-gradient(180deg,#f0fdf4 0%,#bbf7d0 50%,#6ee7a0 100%)!important;border-color:#15803d!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
+    '#adminTeacherGrid>div.t3d-perlu{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 45%,#fdba74 100%)!important;border-color:#c2410c!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
+    '#adminTeacherGrid>div.t3d-tiada{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 50%,#b6c6da 100%)!important;border-color:#64748b!important;border-bottom-color:#475569!important}',
+    '#adminTeacherGrid>div.t3d-sudah{background:linear-gradient(180deg,#f0fdf4 0%,#bbf7d0 50%,#6ee7a0 100%)!important;border-color:#15803d!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
     '.t3d-badge{display:inline-block!important;padding:5px 11px!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.4px;white-space:nowrap}',
     '.t3d-badge-perlu{background:linear-gradient(180deg,#f97316,#dc2626)!important;box-shadow:0 4px 0 #991b1b,0 8px 14px rgba(220,38,38,.4)}',
     '.t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
@@ -132,11 +132,11 @@
       card.classList.remove('t3d-perlu', 't3d-tiada', 't3d-sudah');
       if (status) card.classList.add('t3d-' + status);
       Array.prototype.forEach.call(card.querySelectorAll('*'), function (n) {
-        if (n.children.length) return;
+        if (n.querySelector && n.querySelector('h4')) return;
         var t = (n.textContent || '').trim();
-        if (t === 'PERLU SEMAKAN' || t === 'TIADA FAIL' || t === 'SELESAI' || t === '\u2B50 SUDAH DICERAP') {
+        if ((t.length < 26 && /(PERLU SEMAKAN|TIADA FAIL|SELESAI)$/.test(t)) || t === '\u2B50 SUDAH DICERAP') {
           n.classList.add('t3d-badge', 't3d-badge-' + status);
-          if (mq.matches && t === 'SELESAI') n.textContent = '\u2B50 SUDAH DICERAP';
+          if (mq.matches && /SELESAI$/.test(t)) n.textContent = '\u2B50 SUDAH DICERAP';
           if (!mq.matches && t === '\u2B50 SUDAH DICERAP') n.textContent = 'SELESAI';
         }
       });
