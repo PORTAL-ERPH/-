@@ -192,3 +192,75 @@
   }).observe(document.body, { childList: true, subtree: true });
   if (mq.addEventListener) mq.addEventListener('change', scan);
 })();
+
+
+/* Kad minggu telefon kemas: MINGGU di atas, nombor besar di bawah.
+   Tiada teks status pada kad minggu telefon; status dibezakan warna kad:
+   merah = belum hantar, kuning/oren = perlu semakan/menunggu dicerap,
+   hijau = sudah dicerap/RPH OK. Folder pelbagai (cth RPT) kekal nama penuh.
+   Semua peraturan hanya <=640px; komputer tidak berubah. Klik kad,
+   dropdown nama cikgu dan restore pilihan terakhir tidak disentuh. */
+(function () {
+  'use strict';
+  if (window.__t3dMinggu) return;
+  window.__t3dMinggu = 1;
+  var css = '@media (max-width:640px){' +
+    '#weekList>div.t3d-minggu-card,#adminWeekList>div.t3d-minggu-card,#weekList>div.t3d-folder-card,#adminWeekList>div.t3d-folder-card{min-height:118px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:14px 8px!important}' +
+    '#weekList>div.t3d-minggu-card button,#adminWeekList>div.t3d-minggu-card button,#weekList>div.t3d-folder-card button,#adminWeekList>div.t3d-folder-card button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center!important;overflow-wrap:anywhere!important}' +
+    '#weekList>div.t3d-folder-card button,#adminWeekList>div.t3d-folder-card button{font-size:20px!important;font-weight:1000!important;line-height:1.25!important}' +
+    '.t3d-minggu-label{display:block!important;font-size:12px!important;font-weight:900!important;letter-spacing:3px!important;line-height:1.1!important}' +
+    '.t3d-minggu-num{display:block!important;font-size:42px!important;font-weight:1000!important;line-height:1!important}' +
+    '#weekList .minggu-status,#adminWeekList .minggu-status{display:none!important}' +
+    '#weekList>div.t3d-st-belum,#adminWeekList>div.t3d-st-belum{background:linear-gradient(180deg,#fca5a5 0%,#ef4444 55%,#b91c1c 100%)!important;border:3px solid #7f1d1d!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -8px 0 rgba(0,0,0,.18),0 8px 0 #7f1d1d,0 18px 26px rgba(127,29,29,.45)!important}' +
+    '#weekList>div.t3d-st-belum *,#adminWeekList>div.t3d-st-belum *{color:#ffffff!important;text-shadow:0 2px 3px rgba(0,0,0,.5)!important}' +
+    '#weekList>div.t3d-st-semak,#adminWeekList>div.t3d-st-semak{background:linear-gradient(180deg,#fde68a 0%,#fbbf24 55%,#d97706 100%)!important;border:3px solid #92400e!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.8),inset 0 -8px 0 rgba(0,0,0,.14),0 8px 0 #92400e,0 18px 26px rgba(146,64,14,.42)!important}' +
+    '#weekList>div.t3d-st-semak *,#adminWeekList>div.t3d-st-semak *{color:#451a03!important;text-shadow:0 1px 0 rgba(255,255,255,.65)!important}' +
+    '#weekList>div.t3d-st-ok,#adminWeekList>div.t3d-st-ok{background:linear-gradient(180deg,#86efac 0%,#22c55e 55%,#15803d 100%)!important;border:3px solid #14532d!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -8px 0 rgba(0,0,0,.16),0 8px 0 #14532d,0 18px 26px rgba(20,83,45,.42)!important}' +
+    '#weekList>div.t3d-st-ok *,#adminWeekList>div.t3d-st-ok *{color:#ffffff!important;text-shadow:0 2px 3px rgba(0,0,0,.45)!important}' +
+    '}';
+  var st = document.createElement('style');
+  st.id = 'telefon-minggu-css';
+  st.textContent = css;
+  document.head.appendChild(st);
+  function proses() {
+    document.querySelectorAll('#weekList>div,#adminWeekList>div').forEach(function (card) {
+      var status = card.querySelector('.minggu-status');
+      var txt = status ? status.textContent.toUpperCase() : '';
+      card.classList.remove('t3d-st-belum', 't3d-st-semak', 't3d-st-ok');
+      if (/BELUM/.test(txt)) card.classList.add('t3d-st-belum');
+      else if (/MENUNGGU|PERLU|SEMAK/.test(txt)) card.classList.add('t3d-st-semak');
+      else if (/RPH OK|DICERAP|SUDAH/.test(txt)) card.classList.add('t3d-st-ok');
+      if (card.dataset.t3dMinggu) return;
+      var walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (status && status.contains(node)) continue;
+        var m = node.nodeValue.trim().match(/^MINGGU\s+([0-9]{1,2})$/i);
+        if (m) {
+          var label = document.createElement('span');
+          label.className = 't3d-minggu-label';
+          label.textContent = 'MINGGU';
+          var num = document.createElement('span');
+          num.className = 't3d-minggu-num';
+          num.textContent = m[1];
+          var parent = node.parentNode;
+          parent.insertBefore(label, node);
+          parent.insertBefore(document.createTextNode(' '), node);
+          parent.insertBefore(num, node);
+          parent.removeChild(node);
+          card.classList.add('t3d-minggu-card');
+          card.dataset.t3dMinggu = '1';
+          var btn = card.querySelector('button') || card;
+          btn.setAttribute('aria-label', 'MINGGU ' + m[1] + (txt ? ' - ' + txt.replace(/^[^A-Z]+/, '') : ''));
+          return;
+        }
+      }
+      if (card.textContent.trim()) card.classList.add('t3d-folder-card');
+    });
+  }
+  var timer;
+  function jadwal() { clearTimeout(timer); timer = setTimeout(proses, 60); }
+  new MutationObserver(jadwal).observe(document.body, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', proses);
+  else proses();
+})();
