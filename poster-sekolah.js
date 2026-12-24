@@ -1,0 +1,59 @@
+/* Poster Sekolah — butang awam, tanpa log masuk. Setiap sekolah nampak poster sendiri sahaja. */
+(function () {
+  var POSTER = {
+    DBA8012: 'Poster-Canva-eRPH-DBA8012',
+    JBA1029: 'Poster-Canva-eRPH-JBA1029',
+    DBA7435: 'Poster-Canva-eRPH-DBA7435',
+    KBA1008: 'Poster-Canva-eRPH-KBA1008',
+    KBA7010: 'Poster-Canva-eRPH-KBA7010'
+  };
+  var kod = '';
+  try { kod = (new URLSearchParams(location.search).get('sekolah') || '').toUpperCase(); } catch (e) {}
+  if (!kod) { var m = location.pathname.match(/\/([A-Za-z]{3}\d{4})\/?$/); if (m) kod = m[1].toUpperCase(); }
+  var asas = POSTER[kod];
+  if (!asas) return;
+  var png = asas + '.png';
+  var pdf = asas + '.pdf';
+  var css = document.createElement('style');
+  css.textContent =
+    '#btnPosterSekolah{position:fixed;left:14px;bottom:14px;z-index:9998;background:#facc15;color:#0b1e3a;border:3px solid #0b1e3a;border-radius:999px;padding:12px 20px;font:800 15px system-ui,Arial,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
+    '#btnPosterSekolah:hover,#btnPosterSekolah:focus-visible{background:#fff;color:#0b1e3a;outline:3px solid #facc15}' +
+    '#posterSekolahModal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(4,12,28,.88);padding:14px}' +
+    '#posterSekolahModal.buka{display:flex}' +
+    '.poster-kotak{background:#fff;border-radius:16px;max-width:560px;width:100%;max-height:94vh;overflow:auto;padding:14px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
+    '.poster-kotak h2{margin:2px 0 10px;color:#0b1e3a;font:800 20px system-ui,Arial,sans-serif}' +
+    '.poster-kotak img{width:100%;height:auto;border-radius:10px;border:1px solid #cbd5e1}' +
+    '.poster-tindakan{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}' +
+    '.poster-tindakan a,.poster-tindakan button{flex:1 1 150px;text-decoration:none;border-radius:10px;padding:13px 10px;font:800 14px system-ui,Arial,sans-serif;cursor:pointer}' +
+    '.poster-png{background:#0b1e3a;color:#fff;border:2px solid #0b1e3a}' +
+    '.poster-pdf{background:#b91c1c;color:#fff;border:2px solid #b91c1c}' +
+    '.poster-tutup{background:#fff;color:#0b1e3a;border:2px solid #0b1e3a}' +
+    '@media(max-width:560px){#btnPosterSekolah{left:10px;bottom:10px;padding:11px 16px;font-size:14px}.poster-kotak{padding:10px}}';
+  document.head.appendChild(css);
+  var btn = document.createElement('button');
+  btn.id = 'btnPosterSekolah';
+  btn.type = 'button';
+  btn.textContent = '🖼 POSTER SEKOLAH';
+  btn.setAttribute('aria-haspopup', 'dialog');
+  var modal = document.createElement('div');
+  modal.id = 'posterSekolahModal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Poster sekolah ' + kod);
+  modal.innerHTML =
+    '<div class="poster-kotak">' +
+    '<h2>POSTER SEKOLAH ' + kod + '</h2>' +
+    '<img src="' + png + '" alt="Poster Portal eRPH ' + kod + '">' +
+    '<div class="poster-tindakan">' +
+    '<a class="poster-png" href="' + png + '" download="' + png + '">DOWNLOAD POSTER PNG</a>' +
+    '<a class="poster-pdf" href="' + pdf + '" download="' + pdf + '">DOWNLOAD POSTER PDF</a>' +
+    '<button type="button" class="poster-tutup">TUTUP</button>' +
+    '</div></div>';
+  function tutup() { modal.classList.remove('buka'); btn.focus(); }
+  btn.addEventListener('click', function () { modal.classList.add('buka'); modal.querySelector('.poster-tutup').focus(); });
+  modal.querySelector('.poster-tutup').addEventListener('click', tutup);
+  modal.addEventListener('click', function (e) { if (e.target === modal) tutup(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('buka')) tutup(); });
+  document.body.appendChild(btn);
+  document.body.appendChild(modal);
+})();
