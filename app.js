@@ -1080,7 +1080,7 @@ const SECURE_CORE = {
                 const sesiMaster = !!localStorage.getItem('erph_master_session');
                 senaraiEl.innerHTML = '<div class="lb-kosong kosong-mesra"><b>Folder minggu belum tersedia untuk kumpulan ini.</b><br>' +
                     (sesiMaster
-                        ? 'Kumpulan baharu kini dapat folder MAKLUMAT UTAMA dan MINGGU 1–10 secara automatik. ' +
+                        ? 'Kumpulan baharu kini dapat Folder RPT dan MINGGU 1–10 secara automatik. ' +
                           'Untuk kumpulan lama ini, buka panel kumpulan dan tekan butang cipta semua folder minggu.'
                         : 'Pentadbir sekolah sedang menyediakan folder minggu. Sila semak semula kemudian ' +
                           'atau hubungi pentadbir sekolah anda.') + '</div>';
@@ -1730,7 +1730,7 @@ const SECURE_CORE = {
                         let colorClass = "bg-white text-gray-700 border-gray-200 hover:shadow-md transition-all"; // Default
                         
                         // CHECK IF MAIN FOLDER FOR LAYOUT
-                        let isMain = w === "MAKLUMAT UTAMA";
+                        let isMain = (w === "RPT" || w === "MAKLUMAT UTAMA");
                         let layoutClass = !(String(w).trim().toUpperCase().indexOf('MINGGU ')===0 && !isNaN(Number(String(w).trim().slice(7)))) ? 'col-span-2 justify-self-center w-full folder-pelbagai' : '';
 
                         // SPECIAL COLOR FOR MAKLUMAT UTAMA
@@ -1772,7 +1772,7 @@ const SECURE_CORE = {
                         let colorClass = "bg-yellow-50 text-yellow-900 border-yellow-200";
                         
                         // CHECK IF MAIN FOLDER FOR LAYOUT (Preserve styling for compatibility)
-                        let isMain = w === "MAKLUMAT UTAMA";
+                        let isMain = (w === "RPT" || w === "MAKLUMAT UTAMA");
                         // ALSO check if it's the very first item AND there are multiple items, treat as header if user wants
                         // But for now strict to name to prevent confusion.
                         let layoutClass = !(String(w).trim().toUpperCase().indexOf('MINGGU ')===0 && !isNaN(Number(String(w).trim().slice(7)))) ? 'col-span-2 justify-self-center w-full folder-pelbagai' : '';
@@ -2910,7 +2910,7 @@ const SECURE_CORE = {
             if (panduan && !panduan.classList.contains('blok-aktif')) panduan.classList.toggle('hidden', res.data.length > 0);
             if (res.data.length === 0) return cont.innerHTML =
                 `<div class='kosong-mesra-master'><b>Belum ada kumpulan.</b> ` +
-                `Daftar kumpulan pertama dalam borang di bawah — folder MAKLUMAT UTAMA ` +
+                `Daftar kumpulan pertama dalam borang di bawah — Folder RPT ` +
                 `dan MINGGU 1 hingga MINGGU 10 akan dicipta automatik untuk kumpulan itu.</div>`;
 
             cont.innerHTML = "";
@@ -2942,7 +2942,7 @@ const SECURE_CORE = {
         async function ciptaSemuaFolderMinggu() {
             const sah = await Swal.fire({
                 icon: 'question', title: 'Cipta Semua Folder Minggu?',
-                text: 'Folder MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10 yang belum wujud ' +
+                text: 'Folder RPT dan MINGGU 1 hingga MINGGU 10 yang belum wujud ' +
                       'untuk kumpulan ' + user.activeGroup + ' akan dicipta automatik.',
                 showCancelButton: true, confirmButtonText: 'YA, CIPTA', cancelButtonText: 'BATAL'
             });
