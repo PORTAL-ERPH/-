@@ -1721,7 +1721,7 @@ function backendUpload(obj) {
   } catch(e) { return "Ralat Upload: " + e.toString(); }
 }
 
-// Cipta folder MAKLUMAT UTAMA + MINGGU 1..10 yang belum wujud untuk
+// Cipta folder RPT + MINGGU 1..4 sahaja (admin boleh tambah minggu lain melalui + Folder) yang belum wujud untuk
 // satu kumpulan (subfolder folder kumpulan) dan rekod dalam tab
 // Folders. Pulangkan bilangan folder baharu dicipta.
 function ciptaFolderMingguKumpulan_(groupName, folderKumpulan) {
@@ -1730,8 +1730,8 @@ function ciptaFolderMingguKumpulan_(groupName, folderKumpulan) {
   for (let i = 1; i < baris.length; i++) {
     if (baris[i][3] === groupName) sedia[normalNamaMinggu_(baris[i][0])] = true;
   }
-  const namaSemua = ["MAKLUMAT UTAMA"];
-  for (let n = 1; n <= 10; n++) namaSemua.push("MINGGU " + n);
+  if (!sedia["RPT"] && sedia["MAKLUMAT UTAMA"] && !folderKumpulan.getFoldersByName("RPT").hasNext()) { const itLama = folderKumpulan.getFoldersByName("MAKLUMAT UTAMA"); if (itLama.hasNext()) itLama.next().setName("RPT"); const fsRename = getSheetSafe(SHEET_NAME_FOLDERS, ["Week", "ID", "Date", "GroupName"]); for (let r = 1; r < baris.length; r++) { if (baris[r][3] === groupName && normalNamaMinggu_(baris[r][0]) === "MAKLUMAT UTAMA") fsRename.getRange(r + 1, 1).setValue("RPT"); } sedia["RPT"] = true; delete sedia["MAKLUMAT UTAMA"]; } const namaSemua = ["RPT"];
+  for (let n = 1; n <= 4; n++) namaSemua.push("MINGGU " + n);
   const folderSheet = getSheetSafe(SHEET_NAME_FOLDERS,
     ["Week", "ID", "Date", "GroupName"]);
   const barisBaharu = []; const folderDriveSedia = {}; try { const itFolderSedia = folderKumpulan.getFolders(); while (itFolderSedia.hasNext()) { const fdSedia = itFolderSedia.next(); folderDriveSedia[normalNamaMinggu_(fdSedia.getName())] = fdSedia; } } catch (eFolderSedia) {}
@@ -1760,7 +1760,7 @@ function backendCiptaSemuaFolderMinggu(groupName, email, masterCode) { if (!admi
     return { status: "success", dicipta: bilangan,
       message: bilangan
         ? bilangan + " folder minggu berjaya dicipta untuk kumpulan " + groupName +
-          " (MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10)."
+          " (RPT dan MINGGU 1 hingga MINGGU 4)."
         : "Semua folder minggu kumpulan " + groupName + " sudah wujud." };
   } catch (e) {
     return { status: "error",
@@ -1778,14 +1778,14 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
 
     let groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
     groupSheet.appendRow([groupName, semak.admin, groupFolder.getId(), semak.ahli]);
-    // Folder minggu automatik: MAKLUMAT UTAMA + MINGGU 1..10.
+    // Folder minggu automatik: RPT + MINGGU 1..4 sahaja.
     let bilanganFolder = 0;
     try { bilanganFolder = ciptaFolderMingguKumpulan_(groupName, groupFolder); }
     catch (eFolder) { bilanganFolder = 0; }
 
     return { status: "success", folderDicipta: bilanganFolder,
       message: "Kumpulan berjaya didaftarkan!" + (bilanganFolder
-        ? " Folder MAKLUMAT UTAMA dan MINGGU 1 hingga MINGGU 10 dicipta automatik."
+        ? " Folder RPT dan MINGGU 1 hingga MINGGU 4 dicipta automatik."
         : " Folder minggu boleh dicipta dari panel kumpulan.") };
   } catch (e) { return { status: "error", message: "Ralat Kumpulan: " + e.toString() }; }
 }
