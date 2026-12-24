@@ -1870,7 +1870,7 @@ const SECURE_CORE = {
             document.getElementById('adminPanel').classList.remove('active-tab');
             document.getElementById('groupSelectionPanel').classList.add('active-tab');
             document.getElementById('groupBtn').classList.add('hidden');
-            document.getElementById('switchRoleBtn').classList.add('hidden');
+            kemasButangMod();
 
             const list = document.getElementById('groupListContainer');
             const namaSelamat = lbEsc(user.name || 'Pengguna');
@@ -1954,7 +1954,7 @@ const SECURE_CORE = {
             }
         }
 
-        function selectGroup(gName, gRole) {
+        function bolehAdminKumpulanSemasa(){try{return !!(((user.groups||[]).some(function(g){return g&&String(g.group||'').trim().toUpperCase()===String(user.activeGroup||'').trim().toUpperCase()&&g.role==='ADMIN_KUMPULAN';}))||user.activeRole==='ADMIN_KUMPULAN');}catch(e){return false;}} function kemasButangMod(){var btn=document.getElementById('switchRoleBtn');if(!btn)return;var masterPanel=document.getElementById('masterPanel'),adminPanel=document.getElementById('adminPanel'),guruPanel=document.getElementById('guruPanel');var master=!!(masterPanel&&masterPanel.classList.contains('active-tab'));var cerap=!!(adminPanel&&adminPanel.classList.contains('active-tab'));var hantar=!!(guruPanel&&guruPanel.classList.contains('active-tab'));var adaSesi=!!(typeof user!=='undefined'&&user&&(user.email||user.emel||user.name)&&user.activeGroup);if(!master&&(!adaSesi||(!cerap&&!hantar))){btn.classList.add('hidden');return;}var txt=document.getElementById('roleViewText'),icon=document.getElementById('roleViewIcon');if(!txt||!icon){btn.innerHTML='<span id="roleViewIcon" class="material-icons">school</span><span id="roleViewText"></span>';txt=document.getElementById('roleViewText');icon=document.getElementById('roleViewIcon');}var label=master?'MOD MASTER':(cerap?'MOD CERAP RPH':'MOD HANTAR RPH');txt.textContent=label;txt.className='';txt.style.cssText='display:block;font-size:8.5px;line-height:1;font-weight:800;letter-spacing:.03em;white-space:nowrap';icon.textContent=master?'admin_panel_settings':(cerap?'visibility':'upload_file');icon.className='material-icons';icon.style.cssText='font-size:18px;line-height:1';btn.classList.remove('hidden');btn.className='text-white shadow-sm transition-colors '+(master?'bg-purple-600 hover:bg-purple-500':(cerap?'bg-indigo-600 hover:bg-indigo-500':'bg-emerald-600 hover:bg-emerald-500'));btn.style.cssText='display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 8px;border-radius:12px;min-width:78px';var boleh=master||bolehAdminKumpulanSemasa();btn.disabled=!boleh;btn.style.opacity=boleh?'1':'.95';btn.style.cursor=boleh?'pointer':'default';btn.title=master?'Mod semasa: MOD MASTER':(boleh?('Mod semasa: '+label+'. Ketik untuk tukar ke '+(cerap?'MOD HANTAR RPH':'MOD CERAP RPH')+'.'):('Mod semasa: '+label+'.'));btn.setAttribute('aria-label',btn.title);try{localStorage.setItem('erph_mod_terakhir_'+(typeof KOD_SEKOLAH_URL!=='undefined'?KOD_SEKOLAH_URL:''),master?'master':(cerap?'admin':'guru'));}catch(e){}} window.kemasButangMod=kemasButangMod;setInterval(kemasButangMod,700);document.addEventListener('DOMContentLoaded',kemasButangMod); function selectGroup(gName, gRole) { if(!gRole){try{var padanan=(user.groups||[]).filter(function(g){return g&&String(g.group||'').trim().toUpperCase()===String(gName||'').trim().toUpperCase();});var modAkhir='';try{modAkhir=localStorage.getItem('erph_mod_terakhir_'+(typeof KOD_SEKOLAH_URL!=='undefined'?KOD_SEKOLAH_URL:''))||'';}catch(e){}if(padanan.some(function(g){return g.role==='ADMIN_KUMPULAN';})&&modAkhir!=='guru')gRole='ADMIN_KUMPULAN';else if(padanan.length)gRole=padanan[0].role;else if(user.activeGroup===gName&&user.activeRole)gRole=user.activeRole;}catch(e){}}
             setTimeout(muatLinkAISendiri, 300);
             user.activeGroup = gName;
             user.activeRole = gRole;
@@ -1966,13 +1966,13 @@ const SECURE_CORE = {
             if (gRole === "ADMIN_KUMPULAN") {
                 document.getElementById('adminPanel').classList.add('active-tab');
                 document.getElementById('adminGroupName').innerText = gName;
-                document.getElementById('switchRoleBtn').classList.remove('hidden');
+                kemasButangMod();
                 doAction('getWeeksAdmin');
             } else {
                 document.getElementById('guruPanel').classList.add('active-tab');
                 document.getElementById('welcomeGuru').innerText = user.name;
                 document.getElementById('guruGroup').innerText = gName;
-                document.getElementById('switchRoleBtn').classList.add('hidden'); // Guru cannot switch
+                kemasButangMod(); // Guru cannot switch
                 doAction('getWeeksGuru');
             }
         }
@@ -3657,7 +3657,7 @@ const SECURE_CORE = {
             }
         }
 
-        function switchRoleView() {
+        function switchRoleView() { if((document.getElementById('masterPanel')&&document.getElementById('masterPanel').classList.contains('active-tab'))||!bolehAdminKumpulanSemasa()){kemasButangMod();return;}
             const adminPanel = document.getElementById('adminPanel');
             const guruPanel = document.getElementById('guruPanel');
             const btn = document.getElementById('switchRoleBtn');
@@ -3669,8 +3669,8 @@ const SECURE_CORE = {
                 guruPanel.classList.add('active-tab');
                 
                 // Set button to indicate possibility to switch to Admin
-                btn.innerHTML = '<span class="material-icons text-[16px] md:text-lg">admin_panel_settings</span><span class="hidden md:inline ml-1">Mod Admin</span>';
-                btn.className = "bg-indigo-600 p-2 md:px-3 md:py-2 rounded-full text-xs font-bold text-white shadow-lg hover:bg-indigo-500 hover:scale-105 transition-transform flex items-center";
+                kemasButangMod();
+                kemasButangMod();
                 
                 document.getElementById('welcomeGuru').innerText = user.name;
                 document.getElementById('guruGroup').innerText = user.activeGroup;
@@ -3683,8 +3683,8 @@ const SECURE_CORE = {
                 adminPanel.classList.add('active-tab');
                 
                 // Set button to indicate possibility to switch to Guru
-                btn.innerHTML = '<span class="material-icons text-[16px] md:text-lg">school</span><span class="hidden md:inline ml-1">Mod Guru</span>';
-                btn.className = "bg-green-500 p-2 md:px-3 md:py-2 rounded-full text-xs font-bold text-white shadow-lg hover:bg-green-600 hover:scale-105 transition-transform flex items-center";
+                kemasButangMod();
+                kemasButangMod();
                 
                 doAction('getWeeksAdmin');
             }
