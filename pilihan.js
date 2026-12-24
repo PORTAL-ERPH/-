@@ -11,7 +11,7 @@ function tunggu(fn,had){return new Promise(function(res){var t=Date.now();var iv
 function klik(e){abaikan=true;e.click();abaikan=false;}
 async function pulih(){if(memulih||gerak)return;var p=baca();if(!p||!p.minggu)return;memulih=true;try{
 if(p.kumpulan&&typeof activeGroup!=='undefined'&&activeGroup!==p.kumpulan&&typeof selectGroup==='function'){await tunggu(function(){return document.body.innerText.indexOf('SENARAI FOLDER')>-1;},20000);if(activeGroup!==p.kumpulan)selectGroup(p.kumpulan);}
-var kad=await tunggu(function(){var e=cariAwalan(p.minggu,80);if(!e)return null;var selepas=teks(e).charAt(p.minggu.length);return (selepas===''||selepas<'0'||selepas>'9')?e:null;},30000);
+var kad=await tunggu(function(){return cariAwalan(p.minggu+' ',80)||cariAwalan(p.minggu,20);},30000);
 if(kad&&!gerak)klik(kad);else if(!kad)simpan({minggu:'',cikgu:''});
 if(p.cikgu){var kc=await tunggu(function(){return cariAwalan(p.cikgu,180);},30000);if(kc&&!gerak)klik(kc);}
 }catch(e){}memulih=false;}
