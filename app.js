@@ -1762,7 +1762,7 @@ const SECURE_CORE = {
                     const cont = document.getElementById('adminWeekList');
                     cont.innerHTML = weeks.length ? "" :
                         "<div class='kosong-mesra col-span-2'><b>Belum ada folder minggu untuk kumpulan ini.</b><br>" +
-                        "Tekan butang di bawah untuk cipta RPT dan MINGGU 1 hingga MINGGU 10 sekali gus." +
+                        "Tekan butang di bawah untuk cipta RPT dan MINGGU 1 hingga MINGGU 4 sekali gus." +
                         "<br><button type='button' class='butang-cipta-semua-folder' onclick='ciptaSemuaFolderMinggu()'>" +
                         "CIPTA SEMUA FOLDER MINGGU</button></div>";
                     weeks.forEach((wObj, idx) => {
@@ -2911,7 +2911,7 @@ const SECURE_CORE = {
             if (res.data.length === 0) return cont.innerHTML =
                 `<div class='kosong-mesra-master'><b>Belum ada kumpulan.</b> ` +
                 `Daftar kumpulan pertama dalam borang di bawah — Folder RPT ` +
-                `dan MINGGU 1 hingga MINGGU 10 akan dicipta automatik untuk kumpulan itu.</div>`;
+                `dan MINGGU 1 hingga MINGGU 4 akan dicipta automatik untuk kumpulan itu.</div>`;
 
             cont.innerHTML = "";
             res.data.forEach(g => {
@@ -2942,7 +2942,7 @@ const SECURE_CORE = {
         async function ciptaSemuaFolderMinggu() {
             const sah = await Swal.fire({
                 icon: 'question', title: 'Cipta Semua Folder Minggu?',
-                text: 'Folder RPT dan MINGGU 1 hingga MINGGU 10 yang belum wujud ' +
+                text: 'Folder RPT dan MINGGU 1 hingga MINGGU 4 yang belum wujud ' +
                       'untuk kumpulan ' + user.activeGroup + ' akan dicipta automatik.',
                 showCancelButton: true, confirmButtonText: 'YA, CIPTA', cancelButtonText: 'BATAL'
             });
