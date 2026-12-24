@@ -207,7 +207,7 @@
   var css = '@media (min-width:641px){.t3d-minggu-label{margin-right:.35em}}@media (max-width:640px){' +
     '#weekList>div.t3d-minggu-card,#adminWeekList>div.t3d-minggu-card,#weekList>div.t3d-folder-card,#adminWeekList>div.t3d-folder-card{min-height:118px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:14px 8px!important}' +
     '#weekList>div.t3d-minggu-card button,#adminWeekList>div.t3d-minggu-card button,#weekList>div.t3d-folder-card button,#adminWeekList>div.t3d-folder-card button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:100%!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center!important;overflow-wrap:anywhere!important}' +
-    '#weekList>div.t3d-folder-card button,#adminWeekList>div.t3d-folder-card button{font-size:20px!important;font-weight:1000!important;line-height:1.25!important}' +
+    '#weekList>div.t3d-folder-card,#adminWeekList>div.t3d-folder-card{font-size:22px!important;font-weight:1000!important;line-height:1.25!important}' +
     '.t3d-minggu-label{display:block!important;font-size:12px!important;font-weight:900!important;letter-spacing:3px!important;line-height:1.1!important}' +
     '.t3d-minggu-num{display:block!important;font-size:42px!important;font-weight:1000!important;line-height:1!important}' +
     '#weekList .minggu-status,#adminWeekList .minggu-status{display:none!important}' +
