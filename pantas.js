@@ -19,7 +19,7 @@ function responsCache(teks){return new Response(teks,{status:200,headers:{'Conte
 function refreshLatar(input,init,k){if(sedangRefresh[k])return;sedangRefresh[k]=1;var jalan=function(){fetchAsal(input,init).then(function(r){return r.clone().text();}).then(function(t){if(t&&t.indexOf('"success":true')>-1||t&&t.indexOf('"success": true')>-1)simpanCache(k,t);}).catch(function(){}).then(function(){delete sedangRefresh[k];});};if(window.requestIdleCallback)requestIdleCallback(jalan,{timeout:4000});else setTimeout(jalan,800);}
 window.fetch=function(input,init){
  var payload=null,action='';
- try{if(init&&typeof init.body==='string'){payload=JSON.parse(init.body);action=payload.action||'';}}catch(e){}
+ try{if(init&&typeof init.body==='string'){payload=JSON.parse(init.body);action=payload.action||'';payload=payload.data||payload;}}catch(e){}
  if(!action)return fetchAsal(input,init);
  if(TULIS.test(action))luputCacheData();try{if(gerakPengguna&&payload&&payload.week&&(action==='getAdminSubmissionsData'||action==='getTeacherFiles'))simpanPilihan({kumpulan:payload.group||'',minggu:String(payload.week).toUpperCase(),cikgu:action==='getTeacherFiles'?(payload.userName||''):''});}catch(e){}
  var ttl=TTL[action];
