@@ -12,8 +12,8 @@
   if (!kod) { var m = location.pathname.match(/\/([A-Za-z]{3}\d{4})\/?$/); if (m) kod = m[1].toUpperCase(); }
   var asas = POSTER[kod];
   if (!asas) return;
-  var png = asas + '.png';
-  var pdf = asas + '.pdf';
+  var png = '/-/' + asas + '.png';
+  var pdf = '/-/' + asas + '.pdf';
   var css = document.createElement('style');
   css.textContent =
     '#btnPosterSekolah{position:fixed;left:14px;bottom:14px;z-index:9998;background:#facc15;color:#0b1e3a;border:3px solid #0b1e3a;border-radius:999px;padding:12px 20px;font:800 15px system-ui,Arial,sans-serif;letter-spacing:.4px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}' +
