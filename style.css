@@ -2951,7 +2951,7 @@ html,body{overflow-x:hidden}
 }
 @media(max-width:640px){
   .material-icons{max-width:1.25em!important;overflow:hidden!important;flex:0 0 auto!important}
-  .medalion-aliran,.medalion-kumpulan,.ikon-belum-kumpulan,.logo-popup-login{overflow:hidden!important}
+  .medalion-kumpulan,.ikon-belum-kumpulan,.logo-popup-login{overflow:hidden!important} .medalion-aliran{overflow:visible!important} .hero .medalion-aliran i{z-index:5!important;display:flex!important;align-items:center!important;justify-content:center!important;font-style:normal!important;font-weight:800!important;line-height:1!important;box-shadow:0 2px 6px rgba(11,31,74,.35)} .langkah-aliran{overflow:visible!important}
   .popup-login-overlay{align-items:start!important;justify-items:center!important;padding-top:10px!important}
   .kad-popup-login{margin-top:0!important}
   #teacherFileList,#adminFilesContainer{min-width:0!important}
