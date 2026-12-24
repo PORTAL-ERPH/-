@@ -155,7 +155,7 @@
     }
     var wg = t.closest('#weekList > *');
     if (wg) {
-      var nameG = (wg.textContent || '').trim().split('\n')[0].trim();
+      var nameG = ((wg.textContent || '').match(/MINGGU\s*\d+/i) || ['MINGGU'])[0].toUpperCase(); var _xG = (wg.textContent || '').trim().split('\n')[0].trim();
       setLabel(weekGuru, '\uD83D\uDCC5 ' + nameG + ' \u2713');
       setOpen(weekGuru, false);
       if (ownWrap) ownWrap.classList.add('t3d-ready');
@@ -167,7 +167,7 @@
     }
     var wa = t.closest('#adminWeekList > *');
     if (wa) {
-      var nameA = (wa.textContent || '').trim().split('\n')[0].trim();
+      var nameA = ((wa.textContent || '').match(/MINGGU\s*\d+/i) || ['MINGGU'])[0].toUpperCase(); var _xA = (wa.textContent || '').trim().split('\n')[0].trim();
       setLabel(weekAdmin, '\uD83D\uDCC5 ' + nameA + ' \u2713');
       setOpen(weekAdmin, false);
       setLabel(gridCikgu, '\uD83D\uDC69\u200D\uD83C\uDFEB PILIH NAMA CIKGU');
