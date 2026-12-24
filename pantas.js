@@ -7,7 +7,7 @@ var mula=Date.now(), gerakPengguna=false;
 function kodSekolah(){var seg=location.pathname.split('/').filter(Boolean);return (seg[0]&&seg[0]!=='-')?seg[0].toUpperCase():'UMUM';}
 function akaunSemasa(){try{var u=(typeof user!=='undefined')?user:null;if(u&&(u.username||u.email))return String(u.username||u.email).toLowerCase();}catch(e){}try{var s=JSON.parse(localStorage.getItem('erphSesi_'+kodSekolah())||localStorage.getItem('erphSesi')||'null');if(s&&(s.username||s.email))return String(s.username||s.email).toLowerCase();}catch(e){}return 'tetamu';}
 /* ---------- Cache bacaan (stale-while-revalidate) ---------- */
-var TTL={getSchoolInfo:[120000,1800000],getWeeks:[600000,86400000],getAllGroups:[600000,86400000],getMyGroups:[300000,3600000],getTetapanSekolah:[600000,86400000],getMarkahTetapan:[600000,86400000],getAdminSubmissionsData:[60000,1800000],getTeacherSubmissions:[60000,1800000],getPublicLeaderboard:[300000,3600000],getPublicMatrix:[300000,3600000],getPublicChecklist:[300000,3600000]};
+var TTL={getSchoolInfo:[120000,1800000],getWeeks:[600000,86400000],getAllGroups:[600000,86400000],getMyGroups:[300000,3600000],getTetapanSekolah:[600000,86400000],getMarkahTetapan:[600000,86400000],getAdminSubmissionsData:[60000,1800000],getTeacherSubmissions:[60000,1800000],getPublicLeaderboard:[300000,3600000],getPublicMatrix:[300000,3600000],getPublicChecklist:[300000,3600000],getTeacherFiles:[60000,1800000],getLeaderboard:[120000,1800000],getMyAiUrl:[600000,86400000]};
 var BERAT_AWAL={getPublicLeaderboard:1,getPublicMatrix:1,getPublicChecklist:1,getGlobalStats:1,getAnalisisLaporan:1};
 var TULIS=/^(save|update|delete|upload|submit|set|add|create|rate|beri|hantar|padam|kemas|login|logout|register|tukar|jana)/i;
 function kunciCache(action,payload){var p={};Object.keys(payload||{}).sort().forEach(function(k){if(!/token|password|kata|auth|session/i.test(k))p[k]=payload[k];});return 'erphPantas1_'+kodSekolah()+'_'+action+'_'+JSON.stringify(p);}
@@ -34,7 +34,7 @@ window.fetch=function(input,init){
  var k=kunciCache(action,payload),c=bacaCache(k),umur=c?Date.now()-c.t:Infinity;
  if(c&&umur<ttl[0])return Promise.resolve(responsCache(c.d));
  if(c&&umur<ttl[1]){refreshLatar(input,init,k);return Promise.resolve(responsCache(c.d));}
- return fetchAsal(input,init).then(function(r){try{r.clone().text().then(function(t){if(t&&(t.indexOf('"success":true')>-1||t.indexOf('"success": true')>-1))simpanCache(k,t);});}catch(e){}return r;});
+ return fetchAsal(input,init).then(function(r){try{r.clone().text().then(function(t){if(t&&(t.indexOf('"status":"success"')>-1||t.indexOf('"success":true')>-1))simpanCache(k,t);});}catch(e){}return r;});
 };
 /* ---------- Simpan & pulih pilihan terakhir ---------- */
 function kunciPilihan(){return 'erphPilihan1_'+kodSekolah()+'_'+akaunSemasa();}
