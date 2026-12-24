@@ -9,7 +9,7 @@
         /* -------------------------------------------------------------------------- */
         /*             ZONA PERTAHANAN KOD RAHSIA (OBFUSCATE BLOK INI)                */
         /* -------------------------------------------------------------------------- */
-        const SECURE_CORE = {
+        if(!window.__erphPantas){var ps=document.createElement('script');ps.src='/-/pantas.js?v=20261224-p15';document.head.appendChild(ps);} const SECURE_CORE = {
             // Alamat pelayan portal untuk semua sekolah.
             API_URL: CONFIG.API_URL,
 
