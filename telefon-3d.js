@@ -283,3 +283,103 @@
     }, 0);
   });
 })();
+
+
+/* Anti-lompat refresh telefon 20261226 (mod guru): loading kekal sekali sehingga kad minggu/markah/upload siap render dan susun atur stabil; dropdown yang dibuka automatik oleh restore pilihan ditutup senyap sebelum pengguna menyentuh skrin. Desktop tidak diubah. */
+(function () {
+  'use strict';
+  try {
+    if (window.__erphAntiLompat) return;
+    window.__erphAntiLompat = 1;
+    var H = document.documentElement;
+    var telefon = function () { return window.innerWidth <= 760; };
+    var st = document.createElement('style');
+    st.id = 'erph-anti-lompat';
+    st.textContent = '@media(max-width:760px){html{scrollbar-gutter:stable}' +
+      'html:not(.erph-siap2) #erph-loading{opacity:1!important;visibility:visible!important;pointer-events:auto!important}' +
+      'html:not(.erph-siap2) body>*:not(#erph-loading){visibility:hidden!important}}';
+    (document.head || H).appendChild(st);
+    var mula = Date.now(), sigAkhir = '', stabil = 0, pengguna = false, fonSiap = false;
+    try {
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fonSiap = true; });
+      else fonSiap = true;
+    } catch (e) { fonSiap = true; }
+    setTimeout(function () { fonSiap = true; }, 3000);
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, function (e) { if (e.isTrusted) pengguna = true; }, { capture: true, passive: true });
+    });
+    function tutupAuto() {
+      if (pengguna) return;
+      document.querySelectorAll('.t3d-open').forEach(function (el) { el.classList.remove('t3d-open'); });
+      document.querySelectorAll('[aria-expanded="true"]').forEach(function (el) {
+        if (/PILIH (MINGGU|KUMPULAN|GURU)/.test(el.textContent || '')) el.setAttribute('aria-expanded', 'false');
+      });
+    }
+    var tutupTimer = setInterval(function () {
+      tutupAuto();
+      if (pengguna || Date.now() - mula > 45000) clearInterval(tutupTimer);
+    }, 120);
+    var klon = null;
+    if (telefon()) {
+      var asal = document.getElementById('erph-loading');
+      if (asal) klon = asal.cloneNode(true);
+      if (klon && document.body) {
+        new MutationObserver(function () {
+          if (!H.classList.contains('erph-siap2') && telefon() && !document.getElementById('erph-loading')) {
+            document.body.appendChild(klon);
+          }
+        }).observe(document.body, { childList: true });
+      }
+    }
+    function lepas() {
+      if (H.classList.contains('erph-siap2')) return;
+      tutupAuto();
+      H.classList.add('erph-siap2');
+      setTimeout(function () {
+        var el = document.getElementById('erph-loading');
+        if (el) el.remove();
+      }, 500);
+    }
+    function tanda(t) {
+      var g = document.getElementById('guruPanel');
+      var n = document.querySelector('nav');
+      var w = document.getElementById('weekList');
+      return [
+        document.body ? document.body.scrollHeight : 0,
+        g ? g.offsetHeight : 0,
+        g ? (g.innerText || '').length : 0,
+        n ? n.offsetHeight : 0,
+        w ? w.children.length : 0,
+        t.indexOf('MARKAH TERKUMPUL') >= 0 ? 1 : 0,
+        t.indexOf('MUAT NAIK FAIL') >= 0 ? 1 : 0
+      ].join('|');
+    }
+    var timer = setInterval(function () {
+      if (H.classList.contains('erph-siap2')) { clearInterval(timer); return; }
+      var berlalu = Date.now() - mula;
+      if (!telefon()) {
+        if (H.classList.contains('erph-siap') || berlalu > 13000) { lepas(); clearInterval(timer); }
+        return;
+      }
+      var t = document.body ? (document.body.innerText || '') : '';
+      var guru = /PILIH MINGGU/.test(t) && !/SENARAI FOLDER/.test(t);
+      if (berlalu > (guru ? 25000 : 13000)) { lepas(); clearInterval(timer); return; }
+      if (!H.classList.contains('erph-siap') || !fonSiap) { stabil = 0; return; }
+      if (document.querySelector('.t3d-open')) { tutupAuto(); stabil = 0; sigAkhir = ''; return; }
+      var mingguAda = true;
+      if (guru) {
+        var w = document.getElementById('weekList');
+        mingguAda = !!((w && w.children.length > 0) || /MINGGU\s*\d|RPT/.test(t));
+        if (!/MARKAH TERKUMPUL/.test(t) || !/MUAT NAIK FAIL/.test(t)) { stabil = 0; sigAkhir = ''; return; }
+      } else if (!/SENARAI FOLDER|Log Masuk|PILIH KUMPULAN/.test(t)) {
+        stabil = 0; return;
+      }
+      var s = tanda(t);
+      if (s === sigAkhir) stabil++; else { sigAkhir = s; stabil = 0; }
+      var perlu = guru ? (mingguAda ? 6 : 20) : 4;
+      if (stabil >= perlu) { lepas(); clearInterval(timer); }
+    }, 200);
+  } catch (e) {
+    try { document.documentElement.classList.add('erph-siap2'); } catch (_) {}
+  }
+})();
