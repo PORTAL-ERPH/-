@@ -665,7 +665,7 @@
 <div id="pp-bekasModal"></div>
 
     </section>
-    <style>#erphAlatanBtn,#erphPosterBtn{transition:none!important;animation:none!important}</style><!-- anti-kelip 20261226 --><script src="/-/laju.js?v=20261224-lj2"></script><script src="app.js?v=20261223-muat29"></script><script src="/-/pilihan.js?v=20261224-pl21"></script><script src="poster-sekolah.js?v=20261224-5"></script>
+    <style>#erphAlatanBtn,#erphPosterBtn{transition:none!important;animation:none!important}html:not(.erph-siap) #erph-loading{opacity:1!important;pointer-events:auto!important}</style><script>document.documentElement.classList.add('erph-ready');</script><!-- anti-kelip 20261226 --><script src="/-/laju.js?v=20261224-lj2"></script><script src="app.js?v=20261223-muat29"></script><script src="/-/pilihan.js?v=20261224-pl21"></script><script src="poster-sekolah.js?v=20261224-5"></script>
 
     <!-- BUTANG DASHBOARD UTAMA: sentiasa ada pada setiap paparan -->
     <button id="btnDashboardUtama" type="button" onclick="bukaDashboardUtama()" title="Buka Dashboard Utama">
@@ -678,7 +678,7 @@
         </div>
         <div id="ruangDashboard"></div>
     </div>
-<script>(function(){var t=Date.now();function siap(){document.documentElement.classList.add('erph-ready');setTimeout(function(){var o=document.getElementById('erph-loading');if(o)o.remove();},450);}function semak(){var txt=(document.body&&document.body.innerText)||'';var nama='';var el=document.getElementById('namaSekolahHeader')||document.querySelector('h1');if(el)nama=el.innerText||'';var dataSiap=(nama&&nama.indexOf('Memuatkan')<0&&nama.trim().length>3)||txt.indexOf('Log Masuk Pemilik')>=0||txt.indexOf('PILIH KUMPULAN ANDA')>=0;var folderAda=txt.indexOf('SENARAI FOLDER')>=0;var kadAda=/MINGGU\s*\d+/.test(txt);var alatanAda=!!document.getElementById('erphAlatanBtn')||txt.indexOf('Kongsi Link')<0;var stabilAda=!folderAda||(alatanAda&&(kadAda||Date.now()-t>6000));if(dataSiap&&stabilAda&&Date.now()-t>350){window.__erphStabil=(window.__erphStabil||0)+1;if(window.__erphStabil>=3){siap();return;}}else window.__erphStabil=0;if(Date.now()-t>12000){siap();return;}setTimeout(semak,200);}setTimeout(semak,200);})();</script></body>
+<script>(function(){var t=Date.now();function siap(){document.documentElement.classList.add('erph-siap');var o0=document.getElementById('erph-loading');if(o0){o0.style.setProperty('opacity','0','important');o0.style.setProperty('pointer-events','none','important');}setTimeout(function(){var o=document.getElementById('erph-loading');if(o)o.remove();},450);}function semak(){var txt=(document.body&&document.body.innerText)||'';var nama='';var el=document.getElementById('namaSekolahHeader')||document.querySelector('h1');if(el)nama=el.innerText||'';var dataSiap=(nama&&nama.indexOf('Memuatkan')<0&&nama.trim().length>3)||txt.indexOf('Log Masuk Pemilik')>=0||txt.indexOf('PILIH KUMPULAN ANDA')>=0;var folderAda=txt.indexOf('SENARAI FOLDER')>=0;var kadAda=/MINGGU\s*\d+/.test(txt);var alatanAda=!!document.getElementById('erphAlatanBtn')||txt.indexOf('Kongsi Link')<0;var stabilAda=!folderAda||(alatanAda&&(kadAda||Date.now()-t>6000));if(dataSiap&&stabilAda&&Date.now()-t>350){window.__erphStabil=(window.__erphStabil||0)+1;if(window.__erphStabil>=3){siap();return;}}else window.__erphStabil=0;if(Date.now()-t>12000){siap();return;}setTimeout(semak,200);}setTimeout(semak,200);})();</script></body>
     
 </html>
 <script src="telefon-3d.js?v=muatguru2-skor3-20261225-final1"></script>
