@@ -1768,6 +1768,65 @@ function backendCiptaSemuaFolderMinggu(groupName, email, masterCode) { if (!admi
   }
 }
 
+/* Rekod guru terikat pada guru: bila guru masuk kumpulan baharu, fail RPH (folder minggu kumpulan lama), markah/bintang (Ratings) dan kumpulan pengguna dipindah ke kumpulan baharu. Fail dipindah (bukan disalin) jadi tiada pendua dan ID fail kekal. */
+function pindahRekodGuru_(senaraiEmel, kumpulanBaharu) {
+  var hasil = { fail: 0, markah: 0, guru: 0 };
+  try {
+    var emelSet = {};
+    (senaraiEmel || []).forEach(function (e) { e = String(e || '').trim().toLowerCase(); if (e) emelSet[e] = true; });
+    if (!Object.keys(emelSet).length || !kumpulanBaharu) return hasil;
+    var userSheet = getSheetSafe(SHEET_NAME_USER, ["Timestamp", "Nama", "Email", "Password", "Role", "Group"]);
+    var users = userSheet.getDataRange().getValues();
+    var guru = [];
+    for (var i = 1; i < users.length; i++) { var em = String(users[i][2] || '').trim().toLowerCase(); if (emelSet[em]) guru.push({ email: em, name: String(users[i][1] || '').trim(), row: i + 1 }); }
+    if (!guru.length) return hasil;
+    var groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
+    var groups = groupSheet.getDataRange().getValues();
+    var folderKumpulanBaharu = '';
+    for (var g = 1; g < groups.length; g++) {
+      var gn = String(groups[g][0] || '').trim();
+      if (gn === kumpulanBaharu) { folderKumpulanBaharu = String(groups[g][2] || '').trim(); continue; }
+      var ahli = String(groups[g][3] || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      var tapis = ahli.filter(function (x) { return !emelSet[x.toLowerCase()]; });
+      if (tapis.length !== ahli.length) groupSheet.getRange(g + 1, 4).setValue(tapis.join(', '));
+    }
+    var namaSet = {}; guru.forEach(function (t) { if (t.name) namaSet[t.name.toLowerCase()] = true; });
+    try {
+      var rSheet = getSheetSafe(SHEET_NAME_RATINGS, []);
+      var ratings = rSheet.getDataRange().getValues();
+      for (var r = 1; r < ratings.length; r++) {
+        if (namaSet[String(ratings[r][3] || '').trim().toLowerCase()] && String(ratings[r][1] || '').trim() !== kumpulanBaharu) { rSheet.getRange(r + 1, 2).setValue(kumpulanBaharu); hasil.markah++; }
+      }
+    } catch (eR) {}
+    var fSheet = getSheetSafe(SHEET_NAME_FOLDERS, ["Week Name", "Folder ID", "Created At", "Group Name"]);
+    var folders = fSheet.getDataRange().getValues();
+    var destinasi = {};
+    folders.forEach(function (row) { if (String(row[3] || '').trim() === kumpulanBaharu) destinasi[String(row[0] || '').trim()] = String(row[1] || '').trim(); });
+    guru.forEach(function (t) {
+      if (t.name) {
+        for (var f = 1; f < folders.length; f++) {
+          var minggu = String(folders[f][0] || '').trim(), fid = String(folders[f][1] || '').trim(), fg = String(folders[f][3] || '').trim();
+          if (!fid || fg === kumpulanBaharu) continue;
+          var files; try { files = DriveApp.getFolderById(fid).getFiles(); } catch (eF) { continue; }
+          while (files.hasNext()) {
+            var file = files.next();
+            if (file.getName().indexOf('[' + t.name + ']') === -1) continue;
+            var destId = destinasi[minggu];
+            if (!destId) {
+              if (!folderKumpulanBaharu) continue;
+              var nf = DriveApp.getFolderById(folderKumpulanBaharu).createFolder(minggu);
+              destId = nf.getId(); destinasi[minggu] = destId;
+              fSheet.appendRow([minggu, destId, new Date(), kumpulanBaharu]);
+            }
+            file.moveTo(DriveApp.getFolderById(destId)); hasil.fail++;
+          }
+        }
+      }
+      userSheet.getRange(t.row, 6).setValue(kumpulanBaharu); hasil.guru++;
+    });
+  } catch (e) { hasil.ralat = e.toString(); }
+  return hasil;
+}
 function saveGroup(groupName, adminEmail, memberEmailsStr) {
   try {
     const semak = sahkanSenaraiKumpulan_(adminEmail, memberEmailsStr);
@@ -1778,6 +1837,7 @@ function saveGroup(groupName, adminEmail, memberEmailsStr) {
 
     let groupSheet = getSheetSafe(SHEET_NAME_GROUPS, ["Nama Kumpulan", "Admin Emel", "Folder ID", "Ahli"]);
     groupSheet.appendRow([groupName, semak.admin, groupFolder.getId(), semak.ahli]);
+    pindahRekodGuru_(String(semak.ahli || '').split(','), groupName);
     // Folder minggu automatik: RPT + MINGGU 1..4 sahaja.
     let bilanganFolder = 0;
     try { bilanganFolder = ciptaFolderMingguKumpulan_(groupName, groupFolder); }
@@ -2107,7 +2167,10 @@ function backendUpdateGroup(data) {
     if(groupRow === -1) return { status: "error", message: "Kumpulan tidak dijumpai." };
     
     groupSheet.getRange(groupRow, 2).setValue(newAdminEmail);
+    const ahliLamaUpdate = String(groupData[groupRow - 1][3] || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
     groupSheet.getRange(groupRow, 4).setValue(newMembersStr);
+    const ditambahUpdate = String(newMembersStr || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x && ahliLamaUpdate.indexOf(x.toLowerCase()) === -1; });
+    const pindahUpdate = pindahRekodGuru_(ditambahUpdate, groupName);
     
     return { status: "success", message: "Kumpulan berjaya dikemaskini!" };
   } catch(e) { return { status: "error", message: e.toString() }; }
