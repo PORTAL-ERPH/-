@@ -3427,7 +3427,7 @@ const SECURE_CORE = {
             pemasaDebounce[nama] = setTimeout(fn, ms || 180);
         }
         window.binaDropdownEmelDebounce = function () {
-            debouncePanggil('cariEmel', function () { binaDropdownEmel(); }, 180);
+            debouncePanggil('cariEmel', function () { binaDropdownEmel(); var k=document.getElementById('mGDropdownEmel'); if(k && ((document.getElementById('mGCariEmel')||{}).value||'').trim()) k.classList.add('buka'); }, 180);
         };
         window.semakSenaraiEmelDebounce = function () {
             debouncePanggil('semakEmel', function () { semakSenaraiEmel(); }, 220);
@@ -3547,7 +3547,9 @@ const SECURE_CORE = {
             });
 
             const terpilih = unik.find(u => u.email === pilihanSemasa);
-            teksButang.textContent = terpilih
+            teksButang.textContent = (kata && senarai.length && !(terpilih && senarai.some(u=>u.email===terpilih.email)))
+                ? 'Hasil carian "' + cari.trim() + '" (' + senarai.length + ') — pilih nama di bawah'
+                : terpilih
                 ? (terpilih.name || terpilih.email) + ' — ' + terpilih.email
                     + (terpilih.tag.length ? '  [' + terpilih.tag.join(' • ') + ']' : '  [BELUM DITAG]')
                 : 'Pilih emel (' + senarai.length + ')';
