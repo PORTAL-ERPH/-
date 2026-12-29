@@ -1890,7 +1890,7 @@ function getRatingsMap(rawSediaAda) {
   const data = rawSediaAda || bacaTab_(SHEET_NAME_RATINGS, 17);
   let map = {};
   for(let i=1; i<data.length; i++) {
-    map[data[i][4]] = { rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0,
+    map[data[i][4]] = { group: data[i][1], week: data[i][2], teacherName: data[i][3], fileName: data[i][5], rating: data[i][6], comment: data[i][7], aiRating: data[i][8] || 0,
       reflection: data[i][9] || "", editedBy: data[i][10] || "",
       editedAt: data[i][11] ? new Date(data[i][11]).toISOString() : "",
       stickyNote: data[i][12] || "", stickyBy: data[i][13] || "",
@@ -1968,7 +1968,7 @@ function getAdminSubmissionsData(groupName, weekName) {
     let dashboardData = [];
     
     teachers.forEach(teacherName => {
-        let teacherFiles = allFiles.filter(f => f.name.includes("[" + teacherName + "]"));
+        let teacherFiles = allFiles.filter(f => f.name.includes("[" + teacherName + "]") || (ratingMap[f.id] && ratingMap[f.id].teacherName === teacherName && ratingMap[f.id].group === groupName && ratingMap[f.id].week === weekName));
         let totalStars = 0;
         teacherFiles.forEach(f => {
            if(ratingMap[f.id]) {
@@ -2011,7 +2011,7 @@ function getTeacherFiles(groupName, weekName, userName) {
 
     while(files.hasNext() && list.length < 120) {
         let f = files.next();
-        if(f.getName().includes("[" + userName + "]")) {
+        if(f.getName().includes("[" + userName + "]") || (ratingMap[f.getId()] && ratingMap[f.getId()].teacherName === userName && ratingMap[f.getId()].group === groupName && ratingMap[f.getId()].week === weekName)) {
              let fid = f.getId();
              let r = ratingMap[fid] ? ratingMap[fid].rating : 0;
              let c = ratingMap[fid] ? ratingMap[fid].comment : "";
@@ -2814,6 +2814,13 @@ function backendUpdatePDF(data) {
     if (data.newName) {
       try {
         const fail = DriveApp.getFileById(data.fileId);
+        // Kekalkan tag [Nama Guru] pada nama fail: senarai fail guru
+        // ditapis ikut tag ini. Editor hantar nama bersih tanpa tag,
+        // jadi tanpa langkah ini fail "hilang" selepas edit + SIMPAN.
+        let namaAkhir = data.newName;
+        const padanTag = fail.getName().match(/^\[[^\]]+\]\s*/);
+        if (padanTag && namaAkhir.indexOf(padanTag[0].trim()) !== 0) namaAkhir = padanTag[0] + namaAkhir;
+        data.newName = namaAkhir;
         if (fail.getName() !== data.newName) {
           fail.setName(data.newName);
           const rateSheet = getSheetSafe(SHEET_NAME_RATINGS, ["Timestamp", "Group", "Week", "TeacherName", "FileID", "FileName", "Rating", "Comment", "AIRating", "Reflection"]);
@@ -2836,6 +2843,7 @@ function backendUpdatePDF(data) {
         }
       }
     } catch (e3) { /* rekod gagal tidak batalkan simpanan fail */ }
+    naikkanVersiCache_();
     return { status: "success", message: "PDF berjaya disimpan." };
   } catch (e) { return { status: "error", message: "Gagal simpan PDF: " + e.toString() }; }
 }
