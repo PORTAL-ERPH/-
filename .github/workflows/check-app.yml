@@ -7,9 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Semak app dan loading bersemangat
+      - name: Semak app dan loading aura formal
         run: |
           node --check app.js
-          grep -q "erph-loading-bersemangat1" index.html
-          grep -q "SEMANGAT CIKGU" index.html
+          grep -q "erph-loading-aura1" index.html
+          grep -q "PORTAL RASMI SEKOLAH" index.html
           echo "check-app lulus"
