@@ -3394,8 +3394,31 @@ const SECURE_CORE = {
             } else {
                 kotak.classList.add('hidden');
             }
+            renderChipOrang('mGChipAdmin', admin.sah, 'admin');
+            renderChipOrang('mGChipAhli', ahli.sah, 'ahli');
             return { admin: admin, ahli: ahli };
         }
+        function namaGuruIkutEmel(email) {
+            const u = (window.masterUsersCache || []).find(x => String(x.email || x.ic || '').trim().toLowerCase() === email);
+            return u && u.name ? u.name : '—';
+        }
+        function renderChipOrang(id, senaraiEmel, peranan) {
+            const kotak = document.getElementById(id); if (!kotak) return;
+            kotak.innerHTML = senaraiEmel.length ? senaraiEmel.map(function(e){
+                return '<div class="chip-satu"><div class="chip-info"><div class="jadual-nama">' + lbEsc(namaGuruIkutEmel(e)) + '</div><div class="jadual-emel">' + lbEsc(e) + '</div></div>'
+                    + '<button type="button" class="chip-buang" title="Buang" onclick="buangOrangKumpulan(\'' + peranan + '\',\'' + e + '\')">×</button></div>';
+            }).join('') : '<p class="chip-kosong">Belum ada ' + (peranan === 'admin' ? 'admin' : 'ahli') + '. Cari nama di atas.</p>';
+        }
+        window.buangOrangKumpulan = function(peranan, email) {
+            const medan = document.getElementById(peranan === 'admin' ? 'mGAdmin' : 'mGMembers');
+            if (!medan) return;
+            medan.value = pecahSenaraiEmel(medan.value).sah.filter(e => e !== email).join(', ');
+            semakSenaraiEmel(); paparStatusEmelPilihan();
+        };
+        window.tagTerus = function(peranan, email) {
+            const el = document.getElementById('mGPilihEmel'); if (el) el.value = email;
+            tambahEmelPilihan(peranan);
+        };
         function buangEntriBukanEmel() {
             const adminEl = document.getElementById('mGAdmin');
             const ahliEl = document.getElementById('mGMembers');
@@ -3543,6 +3566,12 @@ const SECURE_CORE = {
                 tanda.className = 'pilihan-emel-tanda';
                 tanda.textContent = '✓';
                 item.appendChild(tanda);
+                [['admin','+ ADMIN','btn-tag-terus admin'],['ahli','+ AHLI','btn-tag-terus ahli']].forEach(function(cfg){
+                    const b = document.createElement('button');
+                    b.type = 'button'; b.className = cfg[2]; b.textContent = cfg[1];
+                    b.onclick = function(ev){ ev.stopPropagation(); window.tagTerus(cfg[0], u.email); };
+                    item.appendChild(b);
+                });
                 panel.appendChild(item);
             });
 
