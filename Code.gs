@@ -3837,14 +3837,14 @@ const TINDAKAN_SEKOLAH = ["login", "signup", "getWeeks", "createWeek", "ciptaSem
   "getMarkahTetapan", "setMarkahTetapan", "resetMarkah",
   "getTetapanSekolah", "simpanTetapanSekolah", "sahkanKodMaster", "kemasKiniNamaPenuh","kemasKiniProfilSendiri","tukarEmelSendiri","getProfilSendiri", "editNamaPengguna", "getAnalisisLaporan",
   "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun",
-  "tukarKodMaster"];
+  "tukarKodMaster", "setSembunyiMarkah"];
 const TINDAKAN_TULIS_SEKOLAH = ["signup", "createWeek", "ciptaSemuaFolderMinggu", "saveGroup",
   "updateGroup", "deleteGroup", "resetUserPassword", "changePassword",
   "deleteUser", "reorderWeeks", "renameWeek", "deleteWeek", "deleteFile",
   "rateStar", "saveComment", "upload", "saveReflection", "updatePDF",
   "saveStickyNote", "clearStickyNote", "setMyAiUrl", "setMarkahTetapan",
   "resetMarkah", "simpanTetapanSekolah", "tukarKodMaster", "kemasKiniNamaPenuh", "editNamaPengguna", "googleLogin",
-  "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun"];
+  "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun", "setSembunyiMarkah"];
 
 function doPost(e) {
   let req;
