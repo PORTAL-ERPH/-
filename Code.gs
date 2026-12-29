@@ -2151,7 +2151,7 @@ function backendGetAllGroups() {
 
 function backendUpdateGroup(data) {
   try {
-    const groupName = data.groupName;
+    const groupName = String(data.oldGroupName || data.groupName || '').trim(); const namaBaharu = String(data.groupName || '').trim();
     const semak = sahkanSenaraiKumpulan_(data.adminEmail, data.memberEmailsStr);
     if (semak.ralat) return { status: "error", message: semak.ralat };
     const newAdminEmail = semak.admin;
@@ -2166,11 +2166,20 @@ function backendUpdateGroup(data) {
     }
     if(groupRow === -1) return { status: "error", message: "Kumpulan tidak dijumpai." };
     
+    if (namaBaharu && namaBaharu !== groupName) {
+      for (let i = 1; i < groupData.length; i++) if (i + 1 !== groupRow && String(groupData[i][0]).trim().toLowerCase() === namaBaharu.toLowerCase()) return { status: "error", message: "Nama kumpulan " + namaBaharu + " sudah wujud." };
+      groupSheet.getRange(groupRow, 1).setValue(namaBaharu);
+      const us = getSS().getSheetByName(SHEET_NAME_USER); const ud = us.getDataRange().getValues();
+      for (let i = 1; i < ud.length; i++) if (String(ud[i][5]) === groupName) us.getRange(i + 1, 6).setValue(namaBaharu);
+      const rs = getSS().getSheetByName(SHEET_NAME_RATINGS); if (rs) { const rd = rs.getDataRange().getValues(); for (let i = 1; i < rd.length; i++) if (String(rd[i][1]) === groupName) rs.getRange(i + 1, 2).setValue(namaBaharu); }
+      const fs = getSS().getSheetByName(SHEET_NAME_FOLDERS); if (fs) { const fd = fs.getDataRange().getValues(); for (let i = 1; i < fd.length; i++) if (String(fd[i][3]) === groupName) fs.getRange(i + 1, 4).setValue(namaBaharu); }
+      try { DriveApp.getFolderById(groupData[groupRow - 1][2]).setName(namaBaharu); } catch (eNama) {}
+    }
     groupSheet.getRange(groupRow, 2).setValue(newAdminEmail);
     const ahliLamaUpdate = String(groupData[groupRow - 1][3] || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
     groupSheet.getRange(groupRow, 4).setValue(newMembersStr);
     const ditambahUpdate = String(newMembersStr || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x && ahliLamaUpdate.indexOf(x.toLowerCase()) === -1; });
-    const pindahUpdate = pindahRekodGuru_(ditambahUpdate, groupName);
+    const pindahUpdate = pindahRekodGuru_(ditambahUpdate, namaBaharu || groupName);
     
     return { status: "success", message: "Kumpulan berjaya dikemaskini!" };
   } catch(e) { return { status: "error", message: e.toString() }; }
@@ -2200,7 +2209,7 @@ function backendGetAllUsers() {
         email: data[i][2],
         password: data[i][3],
         group: data[i][5],
-        status: statusPenggunaBaris_(data[i]),
+        status: statusPenggunaBaris_(data[i]), sembunyiMarkah: String(data[i][7] || '') === 'YA',
         tarikhDaftar: data[i][0] instanceof Date
           ? data[i][0].toISOString() : String(data[i][0] || "")
       });
@@ -2978,12 +2987,12 @@ function backendGetPublicLeaderboard(data) {
         ahliKumpulan[namaK] = pecahSenaraiEmel_(String(kumpulanData[i][1] || "") + "," + String(kumpulanData[i][3] || "")).sah;
       }
 
-      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 8); const namaSembunyi = {}; for (let iS = 1; iS < penggunaData.length; iS++) if (String(penggunaData[iS][7] || '') === 'YA') namaSembunyi[String(penggunaData[iS][1] || '').trim().toLowerCase()] = 1;
       const peta = {};
       for (let i = 1; i < penggunaData.length; i++) {
         const nama = String(penggunaData[i][1] || "").trim();
         const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
-        if (!nama || !emelSah_(emel)) continue;
+        if (!nama || !emelSah_(emel) || namaSembunyi[nama.toLowerCase()]) continue;
         const kumpulanPengguna = senaraiKumpulan.filter(k => ahliKumpulan[k].indexOf(emel) !== -1);
         if (kumpulan && kumpulanPengguna.indexOf(kumpulan) === -1) continue;
         peta[nama.toLowerCase()] = {
@@ -3006,7 +3015,7 @@ function backendGetPublicLeaderboard(data) {
         "yyyy-MM-dd'T'HH:mm:ss"));
       if (masaKL < mula || masaKL >= akhir) continue;
       if (resetLB && masa < resetLB) continue;
-      const nama = String(r[3] || "").trim(); if (!nama) continue;
+      const nama = String(r[3] || "").trim(); if (!nama || namaSembunyi[nama.toLowerCase()]) continue;
       rowsLB.push(r);
       if (!kumpulanLB[nama.toLowerCase()])
         kumpulanLB[nama.toLowerCase()] = String(r[1] || "");
@@ -3061,7 +3070,7 @@ function backendGetPublicChecklist(data) {
       const minggu = mingguKumpulan.indexOf(mingguDiminta) !== -1
         ? mingguDiminta : (mingguSah[mingguSah.length - 1] || mingguKumpulan[mingguKumpulan.length - 1] || "");
 
-      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 8); const namaSembunyi = {}; for (let iS = 1; iS < penggunaData.length; iS++) if (String(penggunaData[iS][7] || '') === 'YA') namaSembunyi[String(penggunaData[iS][1] || '').trim().toLowerCase()] = 1;
       const namaIkutEmel = {};
       for (let i = 1; i < penggunaData.length; i++) {
         const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
@@ -3136,7 +3145,7 @@ function backendGetPublicMatrix(data) {
         if (n >= 1) { folderMinggu[n] = true; if (n > mingguTerkini) mingguTerkini = n; }
       }
 
-      const penggunaData = bacaTab_(SHEET_NAME_USER, 6);
+      const penggunaData = bacaTab_(SHEET_NAME_USER, 8); const namaSembunyi = {}; for (let iS = 1; iS < penggunaData.length; iS++) if (String(penggunaData[iS][7] || '') === 'YA') namaSembunyi[String(penggunaData[iS][1] || '').trim().toLowerCase()] = 1;
       const namaIkutEmel = {};
       for (let i = 1; i < penggunaData.length; i++) {
         const emel = String(penggunaData[i][2] || "").trim().toLowerCase();
@@ -3965,6 +3974,7 @@ function hantarTindakanSekolah_(action, data) {
     case "kemasKiniProfilSendiri": return backendKemasKiniProfilSendiri(data);
     case "tukarEmelSendiri": return backendTukarEmelSendiri(data);
     case "getAllUsers": return backendGetAllUsers();
+    case "setSembunyiMarkah": return backendSetSembunyiMarkah(data);
     case "resetUserPassword": return backendResetPassword(data.email || data.ic);
     case "changePassword": return backendChangePassword(data.email || data.ic, data.newPass);
     case "deleteUser": return backendDeleteUser(data.email || data.ic);
@@ -4214,4 +4224,19 @@ function backendTukarEmelSendiri(data){
     if(ada)julat.setValues(nilai);
   });
   return {status:"success",emelLama:lama,emelBaharu:baharu,selDiubah:selDiubah,message:"Emel berjaya ditukar. Sila log masuk Google menggunakan emel baharu."};
+}
+
+function backendSetSembunyiMarkah(data) {
+  try {
+    const sheet = getSS().getSheetByName(SHEET_NAME_USER);
+    if (sheet.getLastColumn() < 8) sheet.getRange(1, 8).setValue("SembunyiMarkah");
+    const emel = String(data.email || '').trim().toLowerCase();
+    const raw = sheet.getDataRange().getValues();
+    for (let i = 1; i < raw.length; i++) if (String(raw[i][2]).trim().toLowerCase() === emel) {
+      sheet.getRange(i + 1, 8).setValue(data.sembunyi ? "YA" : "");
+      naikkanVersiCache_();
+      return { status: "success", sembunyi: !!data.sembunyi, message: data.sembunyi ? "Markah guru disembunyikan dari papan pendahulu." : "Markah guru dipaparkan semula." };
+    }
+    return { status: "error", message: "Guru tidak dijumpai." };
+  } catch (e) { return { status: "error", message: e.toString() }; }
 }

@@ -3351,8 +3351,8 @@ const SECURE_CORE = {
             bukaBlokMaster('daftar-kumpulan');
             document.getElementById('mGMode').value = "edit";
             document.getElementById('mGName').value = gName;
-            document.getElementById('mGName').readOnly = true; 
-            document.getElementById('mGName').classList.add('opacity-50', 'cursor-not-allowed'); 
+            document.getElementById('mGName').readOnly = false; window.__namaKumpulanAsal = gName; 
+            document.getElementById('mGName').classList.remove('opacity-50', 'cursor-not-allowed'); 
             document.getElementById('mGAdmin').value = gAdmin;
             document.getElementById('mGMembers').value = gMembers;
 
@@ -3406,9 +3406,16 @@ const SECURE_CORE = {
             const kotak = document.getElementById(id); if (!kotak) return;
             kotak.innerHTML = senaraiEmel.length ? senaraiEmel.map(function(e){
                 return '<div class="chip-satu"><div class="chip-info"><div class="jadual-nama">' + lbEsc(namaGuruIkutEmel(e)) + '</div><div class="jadual-emel">' + lbEsc(e) + '</div></div>'
-                    + '<button type="button" class="chip-buang" title="Buang" onclick="buangOrangKumpulan(\'' + peranan + '\',\'' + e + '\')">×</button></div>';
+                    + '<button type="button" class="chip-sembunyi" onclick="togolSembunyiMarkah(\'' + e + '\')">' + (sembunyiMarkahGuru(e) ? '👁 Papar markah' : '🙈 Sembunyi markah') + '</button><button type="button" class="chip-buang" title="Buang" onclick="buangOrangKumpulan(\'' + peranan + '\',\'' + e + '\')">×</button></div>';
             }).join('') : '<p class="chip-kosong">Belum ada ' + (peranan === 'admin' ? 'admin' : 'ahli') + '. Cari nama di atas.</p>';
         }
+        function sembunyiMarkahGuru(email){ const u=(window.masterUsersCache||[]).find(x=>String(x.email||x.ic||'').trim().toLowerCase()===email); return !!(u&&u.sembunyiMarkah); }
+        window.togolSembunyiMarkah = async function(email){
+            const baharu = !sembunyiMarkahGuru(email);
+            const res = await runAPI('setSembunyiMarkah', { email: email, sembunyi: baharu });
+            if (res && res.status === 'success') { const u=(window.masterUsersCache||[]).find(x=>String(x.email||x.ic||'').trim().toLowerCase()===email); if(u)u.sembunyiMarkah=baharu; semakSenaraiEmel(); Swal.fire('Berjaya', res.message, 'success'); }
+            else Swal.fire('Ralat', (res&&res.message)||'Tidak berjaya.', 'error');
+        };
         window.buangOrangKumpulan = function(peranan, email) {
             const medan = document.getElementById(peranan === 'admin' ? 'mGAdmin' : 'mGMembers');
             if (!medan) return;
@@ -3670,7 +3677,7 @@ const SECURE_CORE = {
                 else if (res) { Swal.fire("Info", typeof res === 'string' ? res : res.message, "info"); }
             } else if (mode === "edit") {
                 showLoading(true, "MENGEMASKINI DATA...");
-                const res = await runAPI('updateGroup', { groupName: name, adminEmail: admin, memberEmailsStr: members });
+                const res = await runAPI('updateGroup', { oldGroupName: window.__namaKumpulanAsal || name, groupName: name, adminEmail: admin, memberEmailsStr: members });
                 showLoading(false); 
                 if (res && res.status === "success") { Swal.fire("Berjaya", res.message, "success"); resetMasterForm(); fetchMasterData(); }
                 else if (res) { Swal.fire("Info", res.message, "info"); }
