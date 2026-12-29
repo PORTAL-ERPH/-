@@ -3246,7 +3246,7 @@ const SECURE_CORE = {
             const res = { status: 'success', data: dataSedia };
             if(res && res.status === 'success') {
                 window.masterUsersCache = res.data || [];
-                binaDropdownEmel();
+                binaDropdownEmel(); if(window.paparKumpulanSediaAda) window.paparKumpulanSediaAda();
                 renderPendaftaranMenunggu(res.data || []);
                 cont.innerHTML = "";
                 res.data.forEach(u => {
