@@ -1607,6 +1607,8 @@ const SECURE_CORE = {
         }
 
         async function runAPI(actionName, payloadData) {
+            for (let tungguLesen = 0; tungguLesen < 60 && !lesenKomersialAktif; tungguLesen++)
+                await new Promise(r => setTimeout(r, 500));
             if (!lesenKomersialAktif) {
                 return { status: 'error', message: 'Lesen sekolah belum aktif.' };
             }
