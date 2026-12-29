@@ -5819,12 +5819,12 @@ function paparKumpulanSediaAda() {
         admins.forEach(e=>semua.push({email:e,peranan:'Admin'}));
         ahliSenarai.forEach(e=>{ if(!admins.includes(e)) semua.push({email:e,peranan:'Ahli'}); });
         const baris = semua.length ? semua.map(function(u,i){
-            return '<tr><td>'+(i+1)+'</td><td>'+lbEsc(namaIkutEmel[u.email]||'—')+'</td><td>'+lbEsc(u.email)+'</td><td><span class="lencana-peranan '+(u.peranan==='Admin'?'admin':'ahli')+'">'+u.peranan+'</span></td></tr>';
-        }).join('') : '<tr><td colspan="4">Tiada admin atau ahli lagi.</td></tr>';
+            return '<tr><td class="jadual-bil">'+(i+1)+'</td><td class="jadual-orang"><div class="jadual-nama">'+lbEsc(namaIkutEmel[u.email]||'—')+'</div><div class="jadual-emel">'+lbEsc(u.email)+'</div></td><td class="jadual-peranan"><span class="lencana-peranan '+(u.peranan==='Admin'?'admin':'ahli')+'">'+u.peranan+'</span></td></tr>';
+        }).join('') : '<tr><td colspan="3">Tiada admin atau ahli lagi.</td></tr>';
         return '<article class="kumpulan-sedia-kad">'
             + '<h5 class="kumpulan-sedia-nama">' + lbEsc(g.groupName || '-') + '</h5>'
             + '<p class="kumpulan-sedia-butiran"><strong>Admin:</strong> ' + admins.length + ' orang &nbsp;•&nbsp; <strong>Ahli:</strong> ' + ahliSenarai.length + ' orang</p>'
-            + '<div class="jadual-kumpulan-balut"><table class="jadual-kumpulan"><thead><tr><th>Bil</th><th>Nama</th><th>Emel</th><th>Peranan</th></tr></thead><tbody>' + baris + '</tbody></table></div>'
+            + '<div class="jadual-kumpulan-balut"><table class="jadual-kumpulan"><thead><tr><th>Bil</th><th>Nama / Emel</th><th>Peranan</th></tr></thead><tbody>' + baris + '</tbody></table></div>'
             + '<button type="button" class="kumpulan-sedia-edit" onclick="editKumpulanSediaAda(' + indeks + ')">EDIT</button>'
             + '</article>';
     }).join('');
