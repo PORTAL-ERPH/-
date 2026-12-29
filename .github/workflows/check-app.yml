@@ -10,6 +10,7 @@ jobs:
       - name: Semak app dan loading zarah
         run: |
           node --check app.js
-          grep -q "erph-loading-zarah1" index.html
+          grep -q "erph-loading-zarah3d1" index.html
+          grep -q "erph-teras" index.html
           grep -q "PORTAL RASMI SEKOLAH" index.html
           echo "check-app lulus"
