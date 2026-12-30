@@ -3539,3 +3539,4 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 .jadual-kumpulan .jadual-nama{font-size:13px;line-height:1.35}
 .jadual-kumpulan .jadual-emel{font-size:11.5px;line-height:1.35}
 .jadual-kumpulan .lencana-peranan{display:inline-block;margin-top:5px}
+.jadual-kumpulan .lencana-peranan{display:inline-block!important;margin-top:5px}
