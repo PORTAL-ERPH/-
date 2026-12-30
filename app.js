@@ -4644,15 +4644,25 @@ const SECURE_CORE = {
                 '<div class="se-zon kiri" onclick="seNav(-1)"><span class="material-icons">chevron_left</span></div>' +
                 '<div class="se-zon kanan" onclick="seNav(1)"><span class="material-icons">chevron_right</span></div></div>' +
                 '<div style="margin-top:16px;color:#BFDBFE;font-weight:700;font-size:12.5px">' +
-                (SE.muka.length > 1 ? 'Klik tepi buku, guna butang Sebelum/Seterus, atau kekunci anak panah untuk selak' : 'Fail satu muka surat') + '</div>';
+                (SE.muka.length > 1 ? 'Slide jari kiri/kanan untuk selak • Cubit 2 jari untuk zoom' : 'Fail satu muka surat') + '</div>';
             const buku = document.getElementById('seBuku');
-            let mulaX = null;
-            buku.addEventListener('pointerdown', e => mulaX = e.clientX);
-            buku.addEventListener('pointerup', e => {
-                if (mulaX === null) return;
-                const dx = e.clientX - mulaX; mulaX = null;
-                if (dx < -50) seNav(1); else if (dx > 50) seNav(-1);
-            });
+            buku.style.touchAction = 'none';
+            const spread = buku.querySelector('.se-spread');
+            let zum = 1, geserX = 0, geserY = 0;
+            const pakaiZum = () => { spread.style.transform = 'translate(' + geserX + 'px,' + geserY + 'px) scale(' + zum + ')'; };
+            const sentuh = new Map(); let mulaX = null, mulaY = null, jarakAwal = 0, zumAwal = 1, geserAwalX = 0, geserAwalY = 0;
+            buku.addEventListener('pointerdown', e => { buku.setPointerCapture(e.pointerId); sentuh.set(e.pointerId, {x:e.clientX,y:e.clientY});
+                if (sentuh.size === 1) { mulaX = e.clientX; mulaY = e.clientY; geserAwalX = geserX; geserAwalY = geserY; }
+                if (sentuh.size === 2) { const p=[...sentuh.values()]; jarakAwal = Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); zumAwal = zum; mulaX = null; } });
+            buku.addEventListener('pointermove', e => { if (!sentuh.has(e.pointerId)) return; sentuh.set(e.pointerId,{x:e.clientX,y:e.clientY});
+                if (sentuh.size === 2 && jarakAwal) { const p=[...sentuh.values()]; zum = Math.min(4, Math.max(1, zumAwal * Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y) / jarakAwal)); if (zum === 1) { geserX = 0; geserY = 0; } pakaiZum(); }
+                else if (sentuh.size === 1 && zum > 1 && mulaX !== null) { geserX = geserAwalX + e.clientX - mulaX; geserY = geserAwalY + e.clientY - mulaY; pakaiZum(); } });
+            const tamatSentuh = e => { const satu = sentuh.size === 1; sentuh.delete(e.pointerId);
+                if (satu && zum === 1 && mulaX !== null) { const dx = e.clientX - mulaX, dy = e.clientY - mulaY;
+                    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) seNav(dx < 0 ? 1 : -1); }
+                if (!sentuh.size) { mulaX = null; jarakAwal = 0; } };
+            buku.addEventListener('pointerup', tamatSentuh);
+            buku.addEventListener('pointercancel', tamatSentuh);
         }
         function seSelak(arah, baharu) {
             if (SE.flipSibuk) return;
