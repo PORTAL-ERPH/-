@@ -3081,6 +3081,34 @@ const SECURE_CORE = {
                     String(email || '').toLowerCase();
             });
         }
+        async function daftarGuruManual() {
+            const namaEl = document.getElementById('daftarManualNama');
+            const emelEl = document.getElementById('daftarManualEmel');
+            const nama = namaEl ? namaEl.value.trim() : '';
+            const email = emelEl ? emelEl.value.trim().toLowerCase() : '';
+            if (!nama) return Swal.fire('Nama Diperlukan', 'Sila isi nama penuh guru.', 'warning');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+                return Swal.fire('Emel Tidak Sah', 'Sila masukkan emel guru yang sah.', 'warning');
+            const sah = await Swal.fire({ icon: 'question', title: 'Daftar & Luluskan Guru?',
+                html: '<div style="text-align:left;line-height:1.65">Daftarkan <b>' + lbEsc(nama) +
+                    '</b> (' + lbEsc(email) + ')?<br><br>Guru ini terus <b>lulus</b> dan boleh log masuk. ' +
+                    'Selepas ini tag emelnya ke kumpulan yang betul.</div>',
+                showCancelButton: true, confirmButtonText: 'YA, DAFTAR & LULUSKAN', cancelButtonText: 'BATAL' });
+            if (!sah.isConfirmed) return;
+            showLoading(true, 'MENDAFTARKAN GURU...');
+            const res = await runAPI('daftarGuruManual',
+                { name: nama, email: email, masterCode: window.masterCodeSession || '' });
+            showLoading(false);
+            if (res && res.status === 'success') {
+                if (namaEl) namaEl.value = '';
+                if (emelEl) emelEl.value = '';
+                Swal.fire('Berjaya', res.message, 'success');
+                fetchMasterData();
+            } else {
+                Swal.fire('Gagal', (res && res.message) || 'Pendaftaran guru tidak berjaya.', 'error');
+            }
+        }
+        window.daftarGuruManual = daftarGuruManual;
         async function luluskanPengguna(email) {
             const u = penggunaDariCache(email) || {};
             const sah = await Swal.fire({

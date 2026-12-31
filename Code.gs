@@ -2495,6 +2495,37 @@ function backendLuluskanPengguna(data) {
     return { status: "error", message: "Pendaftaran tidak dapat diluluskan. Cuba semula." };
   }
 }
+function backendDaftarGuruManual(data) {
+  try {
+    if (!sahkanMasterData_(data))
+      return { status: "error", message: "Akses Master Admin diperlukan." };
+    const nama = String((data && data.name) || "").trim().replace(/\s+/g, " ");
+    const email = String((data && data.email) || "").trim().toLowerCase();
+    if (!nama) return { status: "error", message: "Sila isi nama penuh guru." };
+    if (!emelSah_(email)) return { status: "error", message: "Sila masukkan emel guru yang sah." };
+    const sheet = getSheetSafe(SHEET_NAME_USER,
+      ["Timestamp", "Nama", "Email", "Password", "Role", "Group", "AiUrl", "Status", "DiluluskanPada"]);
+    pastikanKolumStatus_(sheet);
+    const rows = sheet.getDataRange().getValues();
+    const i = cariBarisPengguna_(rows, email);
+    if (i >= 0) {
+      const st = statusPenggunaBaris_(rows[i]);
+      if (st === "AKTIF") return { status: "error", message: "Emel ini sudah berdaftar dan aktif. Akaun pendua tidak dibuat." };
+      sheet.getRange(i + 1, 2).setValue(nama);
+      sheet.getRange(i + 1, 8).setValue("AKTIF");
+      sheet.getRange(i + 1, 9).setValue(new Date());
+      naikkanVersiCache_();
+      return { status: "success", email: email, name: nama,
+        message: "Guru berjaya didaftarkan dan diluluskan. Guru boleh log masuk guna emel ini, kemudian tag ke kumpulan yang betul." };
+    }
+    sheet.appendRow([new Date(), nama, email, "", "GURU", "PENDING", "", "AKTIF", new Date()]);
+    naikkanVersiCache_();
+    return { status: "success", email: email, name: nama,
+      message: "Guru berjaya didaftarkan dan diluluskan. Guru boleh log masuk guna emel ini, kemudian tag ke kumpulan yang betul." };
+  } catch (err) {
+    return { status: "error", message: "Pendaftaran guru tidak berjaya. Cuba semula." };
+  }
+}
 function backendTolakPengguna(data) {
   try {
     if (!sahkanMasterData_(data))
@@ -3836,7 +3867,7 @@ const TINDAKAN_SEKOLAH = ["login", "signup", "getWeeks", "createWeek", "ciptaSem
   "clearStickyNote", "getMyGroups", "getMyAiUrl", "setMyAiUrl",
   "getMarkahTetapan", "setMarkahTetapan", "resetMarkah",
   "getTetapanSekolah", "simpanTetapanSekolah", "sahkanKodMaster", "kemasKiniNamaPenuh","kemasKiniProfilSendiri","tukarEmelSendiri","getProfilSendiri", "editNamaPengguna", "getAnalisisLaporan",
-  "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun",
+  "luluskanPengguna", "tolakPengguna", "daftarGuruManual", "tukarEmelPengguna", "gabungAkaun",
   "tukarKodMaster", "setSembunyiMarkah"];
 const TINDAKAN_TULIS_SEKOLAH = ["signup", "createWeek", "ciptaSemuaFolderMinggu", "saveGroup",
   "updateGroup", "deleteGroup", "resetUserPassword", "changePassword",
@@ -3844,7 +3875,7 @@ const TINDAKAN_TULIS_SEKOLAH = ["signup", "createWeek", "ciptaSemuaFolderMinggu"
   "rateStar", "saveComment", "upload", "saveReflection", "updatePDF",
   "saveStickyNote", "clearStickyNote", "setMyAiUrl", "setMarkahTetapan",
   "resetMarkah", "simpanTetapanSekolah", "tukarKodMaster", "kemasKiniNamaPenuh", "editNamaPengguna", "googleLogin",
-  "luluskanPengguna", "tolakPengguna", "tukarEmelPengguna", "gabungAkaun", "setSembunyiMarkah"];
+  "luluskanPengguna", "tolakPengguna", "daftarGuruManual", "tukarEmelPengguna", "gabungAkaun", "setSembunyiMarkah"];
 
 function doPost(e) {
   let req;
@@ -3982,6 +4013,7 @@ function hantarTindakanSekolah_(action, data) {
     case "kemasKiniNamaPenuh": return backendKemasKiniNamaPenuh(data);
     case "editNamaPengguna": return backendEditNamaPengguna(data);
     case "luluskanPengguna": return backendLuluskanPengguna(data);
+    case "daftarGuruManual": return backendDaftarGuruManual(data);
     case "tolakPengguna": return backendTolakPengguna(data);
     case "tukarEmelPengguna": return backendTukarEmelPengguna(data);
     case "gabungAkaun": return backendGabungAkaun(data);
