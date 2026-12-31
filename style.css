@@ -3573,3 +3573,28 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
  .swal2-actions{flex-wrap:wrap!important;width:100%!important}
  .swal2-actions button{flex:1 1 130px!important;min-height:48px!important}
 }
+
+/* audit-telefon430-20261231 */
+@media(max-width:640px){
+ body{padding-bottom:86px!important}
+ #btnDashboardUtama{left:12px!important;right:12px!important;bottom:10px!important;justify-content:center!important;min-height:54px!important}
+ .lb-kumpulan-baris{flex-wrap:wrap!important;overflow:visible!important;justify-content:center!important}
+ .lb-nama,.lb-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+ .lb-bintang{white-space:nowrap!important}
+ .ck-matrik-balut{overflow-x:hidden!important;max-height:none!important}
+ table.ck-matrik{min-width:0!important;width:100%!important;table-layout:fixed!important;font-size:12px!important}
+ .ck-matrik th,.ck-matrik td{padding:7px 3px!important;white-space:normal!important}
+ .ck-matrik .nama-guru{min-width:0!important;width:42%!important;max-width:none!important;position:static!important;box-shadow:none!important}
+ .ck-matrik .nama-guru b,.ck-matrik .nama-guru small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+ .ck-sel{width:26px!important;height:26px!important;font-size:13px!important}
+ #masterUserList{height:auto!important;max-height:none!important;overflow:visible!important}
+ #masterUserList>div{flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ #masterUserList .truncate{overflow:visible!important}
+ #masterUserList .flex.items-center{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+ #masterUserList .flex.flex-wrap{gap:8px!important}
+ #masterUserList button{flex:1 1 52px!important;min-height:48px!important}
+ .hero .langkah-aliran{flex:1 1 100%!important}
+ #identitiSesi{max-width:34vw!important}
+ #btnTetapanProfil,#logoutBtn,#groupBtn,#switchRoleBtn{min-width:46px!important;min-height:46px!important}
+ .g_id_signin,.g_id_signin>div,.g_id_signin iframe{max-width:100%!important}
+}
