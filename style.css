@@ -3552,3 +3552,24 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 .kad-daftar-manual label{display:block;font-size:13px;font-weight:800;color:#123;margin-top:10px}
 .kad-daftar-manual input{box-sizing:border-box;width:100%;padding:13px;margin-top:5px;border:2px solid #bfdbfe;border-radius:12px;background:#fff;color:#123;font-size:15px}
 .butang-daftar-manual{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:14px;color:#fff;font-weight:900;background:linear-gradient(135deg,#059669,#22c55e);box-shadow:0 8px 18px rgba(34,197,94,.4);cursor:pointer}
+
+/* mesra-telefon-semua-20261231 */
+@media(max-width:640px){
+ html,body{overflow-x:hidden!important;max-width:100vw!important}
+ *,*::before,*::after{box-sizing:border-box!important}
+ img,video,canvas,iframe{max-width:100%!important}
+ button,a[role=button],input[type=button],input[type=submit]{min-height:44px!important;touch-action:manipulation}
+ input,select,textarea{font-size:16px!important;max-width:100%!important}
+ .pilihan-emel-item{flex-wrap:wrap!important;gap:8px!important;padding:12px!important;overflow:hidden!important}
+ .avatar-emel{flex-basis:40px!important;height:40px!important}
+ .pilihan-emel-info{flex:1 1 calc(100% - 88px)!important;min-width:0!important}
+ .pilihan-emel-nama,.pilihan-emel-alamat{white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+ .pilihan-emel-tanda{display:none!important}
+ .pilihan-emel-item .btn-tag-terus{flex:1 1 calc(50% - 4px)!important;min-height:46px!important;font-size:13px!important;padding:10px 6px!important}
+ .dropdown-emel-panel{max-height:70vh!important;overflow-x:hidden!important}
+ .baris-pemilih,.grid-laporan-kawalan{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ table{max-width:100%!important}
+ .swal2-popup{width:calc(100vw - 24px)!important;max-width:520px!important}
+ .swal2-actions{flex-wrap:wrap!important;width:100%!important}
+ .swal2-actions button{flex:1 1 130px!important;min-height:48px!important}
+}
