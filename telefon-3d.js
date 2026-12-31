@@ -38,9 +38,9 @@
     /* RPH guru biasa hanya keluar selepas minggu + nama sendiri dipilih */
     '#teacherFilesArea.t3d-gated:not(.t3d-show){display:none!important}',
     /* Status kad cikgu: warna jelas */
-    '#adminTeacherGrid>div.t3d-perlu{background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 45%,#fdba74 100%)!important;border-color:#c2410c!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
-    '#adminTeacherGrid>div.t3d-tiada{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 50%,#b6c6da 100%)!important;border-color:#64748b!important;border-bottom-color:#475569!important}',
-    '#adminTeacherGrid>div.t3d-sudah{background:linear-gradient(180deg,#f0fdf4 0%,#bbf7d0 50%,#6ee7a0 100%)!important;border-color:#15803d!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
+    '#adminTeacherGrid>div.t3d-perlu{background:radial-gradient(circle at 20% 12%,#fff,transparent 38%),linear-gradient(135deg,#fffbeb,#fde68a)!important;border-color:#f59e0b!important;border-bottom-color:#9a3412!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(234,88,12,.25),0 9px 0 rgba(154,52,18,.45),0 20px 30px rgba(154,52,18,.32)!important}',
+    '#adminTeacherGrid>div.t3d-tiada{background:radial-gradient(circle at 20% 12%,#fff,transparent 38%),linear-gradient(135deg,#fff1f2,#fecdd3)!important;border-color:#fb7185!important;border-bottom-color:#475569!important}',
+    '#adminTeacherGrid>div.t3d-sudah{background:radial-gradient(circle at 20% 12%,#fff,transparent 38%),linear-gradient(135deg,#f0fdf4,#bbf7d0)!important;border-color:#22c55e!important;border-bottom-color:#166534!important;box-shadow:inset 0 2px 0 #fff,inset 0 -14px 22px rgba(22,163,74,.25),0 9px 0 rgba(22,101,52,.45),0 20px 30px rgba(22,101,52,.32)!important}',
     '#adminTeacherGrid .t3d-badge{display:inline-block!important;padding:5px 11px!important;border-radius:999px!important;color:#fff!important;font-size:12px!important;font-weight:900!important;letter-spacing:.4px;white-space:nowrap}',
     '#adminTeacherGrid .t3d-badge-perlu{background:linear-gradient(180deg,#f97316,#dc2626)!important;box-shadow:0 4px 0 #991b1b,0 8px 14px rgba(220,38,38,.4)}',
     '#adminTeacherGrid .t3d-badge-tiada{background:linear-gradient(180deg,#94a3b8,#475569)!important;box-shadow:0 4px 0 #334155,0 8px 14px rgba(71,85,105,.4)}',
@@ -126,9 +126,9 @@
     if (!grid) return;
     Array.prototype.forEach.call(grid.children, function (card) {
       var txt = card.textContent || '';
-      var status = /PERLU SEMAKAN/.test(txt) ? 'perlu'
+      var status = /PERLU DICERAP|PERLU SEMAKAN/.test(txt) ? 'perlu'
         : /SUDAH DICERAP|SELESAI/.test(txt) ? 'sudah'
-        : /TIADA FAIL/.test(txt) ? 'tiada' : '';
+        : /BELUM HANTAR|TIADA FAIL/.test(txt) ? 'tiada' : '';
       card.classList.remove('t3d-perlu', 't3d-tiada', 't3d-sudah');
       if (status) card.classList.add('t3d-' + status);
       Array.prototype.forEach.call(card.querySelectorAll('*'), function (n) {
