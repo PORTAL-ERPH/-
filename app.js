@@ -2540,19 +2540,19 @@ const SECURE_CORE = {
                 let hasFiles = teacher.files.length > 0;
                 let allReviewed = hasFiles && teacher.files.every(f => (f.rating && parseInt(f.rating) > 0));
                 
-                let cardClass = "bg-gray-50 border-gray-200 text-gray-400";
+                let cardClass = "folder-guru-status merah";
                 let iconClass = "text-gray-300";
-                let status = "TIADA FAIL";
+                let status = "● BELUM HANTAR";
 
                 if(hasFiles) {
                     if(allReviewed) {
-                        cardClass = "bg-blue-50 border-blue-200 text-blue-900";
+                        cardClass = "folder-guru-status hijau";
                         iconClass = "text-blue-500";
-                        status = "SELESAI";
+                        status = "● SEMUA SUDAH DICERAP";
                     } else {
-                        cardClass = "bg-red-50 border-red-200 text-red-900";
+                        cardClass = "folder-guru-status kuning";
                         iconClass = "text-red-500";
-                        status = "PERLU SEMAKAN";
+                        status = "● PERLU DICERAP";
                     }
                 }
 
