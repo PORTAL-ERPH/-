@@ -6,7 +6,8 @@
     DBA7435: 'Poster-Canva-eRPH-DBA7435',
     KBA1008: 'Poster-Canva-eRPH-KBA1008',
     KBA7010: 'Poster-Canva-eRPH-KBA7010',
-    BBA6014: 'Poster-Canva-eRPH-BBA6014'
+    BBA6014: 'Poster-Canva-eRPH-BBA6014',
+    BBB7304: 'Poster-Canva-eRPH-BBB7304'
   };
   var kod = '';
   try { kod = (new URLSearchParams(location.search).get('sekolah') || '').toUpperCase(); } catch (e) {}
