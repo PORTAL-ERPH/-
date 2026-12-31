@@ -6294,7 +6294,8 @@ function tambahButangQrSemasa(id, label, kelasContoh) {
   var bekas = document.getElementById(id);
   if (!bekas || bekas.querySelector('.butang-qr-sekolah')) return;
   var b = document.createElement('button');
-  b.type = 'button'; b.textContent = label;
+  b.type = 'button';
+  b.innerHTML = id === 'menuMaster' ? '<span class="material-icons" aria-hidden="true">qr_code_2</span><strong>Kongsi Link &amp; QR</strong><small>Link + kod QR sekolah</small>' : label;
   b.className = 'butang-qr-sekolah';
   var contoh = kelasContoh ?
     bekas.querySelector(kelasContoh) : null;
