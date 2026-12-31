@@ -3541,3 +3541,5 @@ body.mod-ubah-kedudukan [data-folder-drag]:active{cursor:grabbing!important}
 .jadual-kumpulan .lencana-peranan{display:inline-block;margin-top:5px}
 .jadual-kumpulan .lencana-peranan{display:inline-block!important;margin-top:5px}
 @media(max-width:640px){.chip-satu{flex-wrap:wrap}.chip-info{flex:1 1 calc(100% - 44px);overflow:visible}.chip-info .jadual-nama,.chip-info .jadual-emel{white-space:normal;overflow-wrap:anywhere}.chip-sembunyi{order:3;flex:1 1 auto;min-height:42px}.chip-buang{order:2;width:38px;height:38px}}
+
+.kad-ai-kepala{display:flex;align-items:center;gap:14px}.kad-ai-ikon{flex:none}.kad-ai-tajuk{min-width:0}.kad-ai-amaran{background:#fffbeb;border:2px solid #fbbf24;border-radius:18px;padding:16px;margin-top:14px;color:#78350f;line-height:1.6;font-size:14px}.kad-ai-amaran b{color:#92400e}
